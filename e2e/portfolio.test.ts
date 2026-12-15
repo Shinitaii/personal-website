@@ -56,14 +56,46 @@ test.describe('Portfolio redesign end-to-end verification', () => {
 		await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(20);
 	});
 
-	test('hides all unvalidated case study links and routes', async ({ page }) => {
+	test('publishes all five audited case studies and keeps Daymark homepage-only', async ({
+		page
+	}) => {
 		await page.goto('/');
 
-		await expect(page.locator('#projects')).toContainText('Utilitool');
-		await expect(page.locator('#projects')).toContainText('FarmRPG Quest Tracker');
 		await expect(page.locator('#projects')).toContainText('Daymark');
 		await expect(page.locator('#projects')).toContainText('Dec 2026 - Present');
-		await expect(page.locator('a[href^="/projects/"]')).toHaveCount(0);
+		await expect(page.locator('a[href="/projects/daymark"]')).toHaveCount(0);
+
+		for (const [slug, expectedHeading] of [
+			['utilitool', 'Utilitool'],
+			['farmrpg-quest-tracker', 'FarmRPG Quest Tracker'],
+			['moldify', 'Moldify'],
+			['deck', 'Deck — Study Smarter, Plan Better'],
+			['through-the-woods', 'Through the Woods']
+		] as const) {
+			await page.locator(`a[href="/projects/${slug}"]`).first().click();
+			await expect(page).toHaveURL(new RegExp(`/projects/${slug}$`));
+			await expect(page.locator('h1')).toHaveText(expectedHeading);
+			await expect(page.locator('#status')).toContainText('Implemented Today');
+			const images = page.locator('#visuals img');
+			const imgCount = await images.count();
+			for (let i = 0; i < imgCount; i++) {
+				await images.nth(i).scrollIntoViewIfNeeded();
+				await expect
+					.poll(() => images.nth(i).evaluate((el) => (el as HTMLImageElement).naturalWidth))
+					.toBeGreaterThan(0);
+			}
+			await page.goBack();
+			await expect(page).toHaveURL(/\/$/);
+		}
+
+		// Legacy quest-wall slug redirects cleanly
+		await page.goto('/projects/quest-wall');
+		await expect(page).toHaveURL(/\/projects\/farmrpg-quest-tracker$/);
+		await expect(page.locator('h1')).toHaveText('FarmRPG Quest Tracker');
+
+		// Daymark route returns 404
+		const daymarkResponse = await page.goto('/projects/daymark');
+		expect(daymarkResponse?.status()).toBe(404);
 	});
 
 	test('mobile viewport has zero horizontal overflow and accessible mobile menu', async ({
@@ -90,6 +122,25 @@ test.describe('Portfolio redesign end-to-end verification', () => {
 		await page.keyboard.press('Escape');
 		await expect(mobileNav).toBeHidden();
 		await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+	});
+
+	test('scroll-triggered reveal animates bidirectionally on scroll down and scroll back up', async ({
+		page
+	}) => {
+		await page.goto('/');
+		const approachReveal = page.locator('#approach [data-reveal]').first();
+
+		// Scroll down into #approach -> becomes visible
+		await page.locator('#approach').scrollIntoViewIfNeeded();
+		await expect(approachReveal).toHaveAttribute('data-reveal', 'visible');
+
+		// Scroll past #approach down to #contact -> exits above viewport (hidden-top)
+		await page.locator('#contact').scrollIntoViewIfNeeded();
+		await expect(approachReveal).toHaveAttribute('data-reveal', 'hidden-top');
+
+		// Scroll back up to #approach -> re-enters from above and becomes visible again
+		await page.locator('#approach').scrollIntoViewIfNeeded();
+		await expect(approachReveal).toHaveAttribute('data-reveal', 'visible');
 	});
 
 	test('prefers-reduced-motion keeps revealed content visible immediately', async ({ page }) => {

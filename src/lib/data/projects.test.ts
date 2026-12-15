@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
 	getFeaturedProjects,
@@ -14,13 +16,17 @@ describe('portfolio projects accuracy and completeness', () => {
 		expect(featuredSlugs).toEqual(['utilitool', 'farmrpg-quest-tracker', 'daymark']);
 	});
 
-	it('preserves FarmRPG Quest Tracker exact title and Daymark closed-source constraints', () => {
-		const farmrpg = getProjectBySlug('farmrpg-quest-tracker');
-		expect(farmrpg?.title).toBe('FarmRPG Quest Tracker');
-		expect(farmrpg?.statusLabel).toBe('Live · Active Development');
-
-		const utilitool = getProjectBySlug('utilitool');
-		expect(utilitool?.statusLabel).toBe('Active · Staging Migration');
+	it('publishes exactly the five audited case studies and keeps Daymark homepage-only', () => {
+		const publishedCaseStudySlugs = getVisibleProjects()
+			.filter((p) => p.hasCaseStudy === true)
+			.map((p) => p.slug);
+		expect(publishedCaseStudySlugs).toEqual([
+			'utilitool',
+			'farmrpg-quest-tracker',
+			'moldify',
+			'deck',
+			'through-the-woods'
+		]);
 
 		const daymark = getProjectBySlug('daymark');
 		expect(daymark).toBeDefined();
@@ -32,6 +38,15 @@ describe('portfolio projects accuracy and completeness', () => {
 		expect(daymark?.liveUrl).toBeUndefined();
 		expect(daymark?.aiWorkflow).toBeUndefined();
 		expect(JSON.stringify(daymark?.statusBreakdown.planned)).toMatch(/subtasks/i);
+	});
+
+	it('preserves FarmRPG Quest Tracker exact title and Utilitool staging distinction', () => {
+		const farmrpg = getProjectBySlug('farmrpg-quest-tracker');
+		expect(farmrpg?.title).toBe('FarmRPG Quest Tracker');
+		expect(farmrpg?.statusLabel).toBe('Live · Active Development');
+
+		const utilitool = getProjectBySlug('utilitool');
+		expect(utilitool?.statusLabel).toBe('Active · Staging Migration');
 	});
 
 	it('keeps hidden projects out of visible listings', () => {
@@ -48,23 +63,40 @@ describe('portfolio projects accuracy and completeness', () => {
 		expect(serializedProjects).not.toMatch(/`|\$/);
 		expect(serializedProfile).not.toMatch(/`|\$/);
 		expect(serializedProjects).not.toMatch(/\bM9\b|\bM10\b|\bM11\b|v0\.5\.4\.1/);
+		expect(serializedProjects).not.toMatch(
+			/Arthur|Artugue|Faith Gabrielle|Gamboa|Karl Manuel|Diata/i
+		);
+		expect(serializedProfile).not.toMatch(
+			/Arthur|Artugue|Faith Gabrielle|Gamboa|Karl Manuel|Diata/i
+		);
+		expect(serializedProjects).not.toMatch(/discrepancy|contradictory|40\/41/i);
+		expect(serializedProjects).not.toMatch(/graphql|fetch-questlines/i);
+
+		for (const project of projects) {
+			for (const visual of project.visuals ?? []) {
+				const diskPath = path.resolve('static', visual.src.replace(/^\//, ''));
+				expect(fs.existsSync(diskPath), `Missing visual asset: ${diskPath}`).toBe(true);
+				expect(visual.alt.length).toBeGreaterThan(15);
+				expect(visual.caption.length).toBeGreaterThan(15);
+			}
+		}
 
 		const deck = getProjectBySlug('deck');
 		expect(deck).toBeDefined();
 		expect(JSON.stringify(deck)).not.toMatch(/30%/i);
 	});
 
-	it('qualifies Moldify evaluation against its limited dataset', () => {
+	it('qualifies Moldify evaluation honestly (CNN metrics vs synthetic overfitting)', () => {
 		const moldify = getProjectBySlug('moldify');
 		expect(moldify).toBeDefined();
 		const text = JSON.stringify(moldify);
-		expect(text).toContain('571');
-		expect(text.toLowerCase()).toContain('limited');
+		expect(text).toContain('93.33%');
+		expect(text.toLowerCase()).toContain('synthetic-data overfitting');
 	});
 
 	it('ensures every visible project has progressive-disclosure layers and explicit status separation', () => {
 		const visible = getVisibleProjects();
-		expect(visible.length).toBeGreaterThanOrEqual(6);
+		expect(visible.length).toBe(6);
 		expect(getSecondaryProjects().length).toBe(3);
 
 		for (const project of visible) {
