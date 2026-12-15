@@ -1,23 +1,24 @@
-import { projects } from '$lib/data/projects';
+import { getVisibleProjects } from '$lib/data/projects';
 
 export const prerender = true;
 
 const SITE_URL = 'https://rgviloria.vercel.app';
 
 export function GET() {
+	const lastmod = new Date().toISOString().split('T')[0];
 	const urls = [
-		{ loc: `${SITE_URL}/`, lastmod: new Date().toISOString().split('T')[0] },
-		...projects
-			.filter((project) => project.visible !== false)
+		{ loc: `${SITE_URL}/`, lastmod },
+		...getVisibleProjects()
+			.filter((project) => project.hasCaseStudy !== false)
 			.map((project) => ({
 				loc: `${SITE_URL}/projects/${project.slug}`,
-				lastmod: new Date().toISOString().split('T')[0]
+				lastmod
 			}))
 	];
 
 	const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((url) => `	<url>\n		<loc>${url.loc}</loc>\n		<lastmod>${url.lastmod}</lastmod>\n	</url>`).join('\n')}
+${urls.map((url) => `\t<url>\n\t\t<loc>${url.loc}</loc>\n\t\t<lastmod>${url.lastmod}</lastmod>\n\t</url>`).join('\n')}
 </urlset>
 `;
 

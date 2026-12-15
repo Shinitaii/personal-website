@@ -1,43 +1,31 @@
 # Richmond Glenn Viloria
 
-Personal portfolio of Richmond Glenn Viloria, an aspiring software engineer focused on website, mobile, and game development.
+Personal portfolio of Richmond Glenn Viloria — AI-native Product Engineer building end-to-end web, mobile, and backend systems with deliberate engineering judgment.
 
-## Summary
+## Positioning
 
-- Fullstack web and mobile development
-- Workflow automation and internal tools
-- Frontend, backend, and deployment work
+- AI fluency, not AI dependency: product ownership, systems architecture, deliberate AI agent orchestration, and rigorous verification.
+- End-to-end delivery across full-stack web, mobile, cloud infrastructure, data modeling, and automated testing.
 
-## Key Pages
+## Homepage Sections
 
 - Home: https://rgviloria.vercel.app/
-- Work Experience: https://rgviloria.vercel.app/#work
-- Projects: https://rgviloria.vercel.app/#projects
-- In Action (Media): https://rgviloria.vercel.app/#media
-- Work With Me (Freelance): https://rgviloria.vercel.app/#freelance
-- Certificates: https://rgviloria.vercel.app/#certificates
-- Skills: https://rgviloria.vercel.app/#skills
+- Selected Work: https://rgviloria.vercel.app/#projects
+- Engineering Approach: https://rgviloria.vercel.app/#approach
+- Capabilities: https://rgviloria.vercel.app/#capabilities
+- Background & Experience: https://rgviloria.vercel.app/#about
+- Contact: https://rgviloria.vercel.app/#contact
 
-## Project Pages
+## Project Case Studies
 
+- Utilitool: https://rgviloria.vercel.app/projects/utilitool
+- FarmRPG Quest Tracker: https://rgviloria.vercel.app/projects/farmrpg-quest-tracker
 - Moldify: https://rgviloria.vercel.app/projects/moldify
 - Deck: https://rgviloria.vercel.app/projects/deck
 - Through The Woods: https://rgviloria.vercel.app/projects/through-the-woods
-- Utilitool: https://rgviloria.vercel.app/projects/utilitool
-
-## Skills
-
-- SvelteKit, Svelte, TypeScript, Vite
-- Node.js, Express, Firebase, Flutter, React
-- AWS, GitHub Actions, PostgreSQL, MySQL
-
-## Experience Themes
-
-- HRIS and workflow systems
-- Multi-platform product builds
-- Automation for manual business processes
 
 ## Contact
 
+- Email: rg.viloria@proton.me
 - GitHub: https://github.com/Shinitaii
-- LinkedIn: https://ph.linkedin.com/in/rgviloria
+- LinkedIn: https://linkedin.com/in/rgviloria

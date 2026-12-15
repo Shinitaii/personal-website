@@ -1,28 +1,32 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Icon from '@iconify/svelte';
-	let show = false;
-	const backToTop = (): void => window.scrollTo({ top: 0, behavior: 'smooth' });
+
+	let visible = $state(false);
 
 	onMount(() => {
-		const handleScroll = () => {
-			show = window.scrollY > 0;
+		const onScroll = () => {
+			visible = window.scrollY > 420;
 		};
-		window.addEventListener('scroll', handleScroll);
-		// Initial check
-		handleScroll();
-		return () => window.removeEventListener('scroll', handleScroll);
+		window.addEventListener('scroll', onScroll, { passive: true });
+		onScroll();
+		return () => window.removeEventListener('scroll', onScroll);
 	});
+
+	function backToTop() {
+		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+	}
 </script>
 
-{#if show}
+{#if visible}
 	<button
 		type="button"
-		on:click={backToTop}
-		title="Back to top"
+		onclick={backToTop}
 		aria-label="Back to top"
-		class="bg-bg text-text dark:bg-dark-bg dark:text-dark-text border-border dark:border-dark-border fixed right-3 bottom-3 z-[99] flex h-12 w-12 items-center justify-center rounded-full border shadow-md transition duration-300 hover:scale-110 hover:cursor-pointer hover:text-primary dark:hover:text-dark-primary active:scale-95 active:duration-200 sm:right-4 sm:bottom-4 sm:h-14 sm:w-14"
+		title="Back to top"
+		class="fixed right-5 bottom-5 z-40 inline-flex h-12 min-h-[44px] w-12 min-w-[44px] items-center justify-center rounded-full border border-[#dce1ea]/30 bg-[#111318] text-[#faf9f6] shadow-lg transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[#1e3a5f] active:translate-y-0 sm:right-7 sm:bottom-7"
 	>
-		<Icon icon="lucide:arrow-up" width="22" />
+		<Icon icon="lucide:arrow-up" width="20" aria-hidden="true" />
 	</button>
 {/if}

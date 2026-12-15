@@ -8,5 +8,8 @@ export function formatPeriod(startPeriod: string, endPeriod?: string): string {
 
 function formatIsoDate(iso: string): string {
 	const [year, month] = iso.split('-').map(Number);
-	return new Date(year, month - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+	return new Date(year, month - 1, 1).toLocaleDateString('en-US', {
+		month: 'short',
+		year: 'numeric'
+	});
 }
