@@ -66,7 +66,6 @@ const rawProjects: Project[] = [
 		featured: true,
 		diagramType: 'utilitool',
 		tags: ['SvelteKit 5', 'TypeScript', 'Capacitor', 'Express', 'Go', 'PostgreSQL', 'Firestore'],
-		githubUrl: 'https://github.com/Shinitaii/utilitool',
 		sortYear: 2026,
 		sortRank: 6,
 		summary:
@@ -157,7 +156,6 @@ const rawProjects: Project[] = [
 		diagramType: 'farmrpg',
 		tags: ['SvelteKit 5', 'TypeScript', 'Tailwind CSS', 'Cloudflare Pages', 'Vitest', 'Playwright'],
 		liveUrl: 'https://farm-rpg-quest-tracker.pages.dev',
-		githubUrl: 'https://github.com/ffrpg-tech/quest-wall',
 		sortYear: 2026,
 		sortRank: 5,
 		summary:

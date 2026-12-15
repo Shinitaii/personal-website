@@ -45,7 +45,7 @@
 		'@context': 'https://schema.org',
 		'@type': 'ItemList',
 		itemListElement: visibleProjects
-			.filter((project) => project.hasCaseStudy !== false)
+			.filter((project) => project.hasCaseStudy === true)
 			.map((project, index) => ({
 				'@type': 'ListItem',
 				position: index + 1,

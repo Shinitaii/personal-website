@@ -6,7 +6,7 @@ const config = {
 	// Consult https://svelte.dev/docs/kit/integrations
 	// for more information about preprocessors
 	preprocess: vitePreprocess(),
-	kit: { adapter: adapter({ runtime: 'nodejs22.x' }) }
+	kit: { adapter: adapter({ runtime: 'nodejs26.x' }) }
 };
 
 export default config;

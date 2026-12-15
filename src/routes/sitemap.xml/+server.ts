@@ -9,7 +9,7 @@ export function GET() {
 	const urls = [
 		{ loc: `${SITE_URL}/`, lastmod },
 		...getVisibleProjects()
-			.filter((project) => project.hasCaseStudy !== false)
+			.filter((project) => project.hasCaseStudy === true)
 			.map((project) => ({
 				loc: `${SITE_URL}/projects/${project.slug}`,
 				lastmod

@@ -68,7 +68,7 @@
 								<h3
 									class="font-display text-2xl font-bold tracking-tight text-[var(--color-dark-ink)] sm:text-3xl"
 								>
-									{#if project.hasCaseStudy !== false}
+									{#if project.hasCaseStudy === true}
 										<a
 											href={`/projects/${project.slug}`}
 											class="transition-colors hover:text-[var(--color-accent-dark)]"
@@ -108,7 +108,7 @@
 							</ul>
 
 							<div class="flex flex-wrap items-center gap-3 pt-2">
-								{#if project.hasCaseStudy !== false}
+								{#if project.hasCaseStudy === true}
 									<a
 										href={`/projects/${project.slug}`}
 										class="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--color-dark-ink)] px-5 py-2.5 text-sm font-semibold text-[#111318] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[var(--color-accent-dark)]"
@@ -178,12 +178,16 @@
 								{formatPeriod(project.startPeriod, project.endPeriod)}
 							</p>
 							<h4 class="font-display mt-1 text-xl font-bold text-[var(--color-dark-ink)]">
-								<a
-									href={`/projects/${project.slug}`}
-									class="transition-colors hover:text-[var(--color-accent-dark)]"
-								>
+								{#if project.hasCaseStudy === true}
+									<a
+										href={`/projects/${project.slug}`}
+										class="transition-colors hover:text-[var(--color-accent-dark)]"
+									>
+										{project.title}
+									</a>
+								{:else}
 									{project.title}
-								</a>
+								{/if}
 							</h4>
 							<p class="mt-0.5 text-xs text-[var(--color-dark-muted)]">
 								{project.role} · {project.platform}
@@ -195,13 +199,15 @@
 						</p>
 
 						<div class="flex flex-wrap items-center gap-4 sm:col-span-3 sm:justify-end">
-							<a
-								href={`/projects/${project.slug}`}
-								class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[var(--color-accent-dark)] underline decoration-[var(--color-accent-dark)]/40 underline-offset-4 transition-colors hover:decoration-[var(--color-accent-dark)]"
-							>
-								<span>Case study</span>
-								<Icon icon="lucide:arrow-right" width="14" aria-hidden="true" />
-							</a>
+							{#if project.hasCaseStudy === true}
+								<a
+									href={`/projects/${project.slug}`}
+									class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[var(--color-accent-dark)] underline decoration-[var(--color-accent-dark)]/40 underline-offset-4 transition-colors hover:decoration-[var(--color-accent-dark)]"
+								>
+									<span>Case study</span>
+									<Icon icon="lucide:arrow-right" width="14" aria-hidden="true" />
+								</a>
+							{/if}
 							{#if project.githubUrl}
 								<a
 									href={project.githubUrl}

@@ -56,40 +56,14 @@ test.describe('Portfolio redesign end-to-end verification', () => {
 		await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(20);
 	});
 
-	test('navigates cleanly to Utilitool, FarmRPG, and Daymark case studies and preserves browser back navigation', async ({
-		page
-	}) => {
+	test('hides all unvalidated case study links and routes', async ({ page }) => {
 		await page.goto('/');
 
-		await page.locator('a[href="/projects/utilitool"]').first().click();
-		await expect(page).toHaveURL(/\/projects\/utilitool$/);
-		await expect(page.locator('h1')).toHaveText('Utilitool');
-		await expect(page.locator('#status')).toContainText('Implemented Today');
-		await expect(page.locator('#status')).toContainText('In Progress / Planned');
-
-		await page.goBack();
-		await expect(page).toHaveURL(/\/$/);
-
-		await page.locator('a[href="/projects/farmrpg-quest-tracker"]').first().click();
-		await expect(page).toHaveURL(/\/projects\/farmrpg-quest-tracker$/);
-		await expect(page.locator('h1')).toHaveText('FarmRPG Quest Tracker');
-		await expect(page.locator('#status')).toContainText('Craftworks');
-
-		await page.goBack();
-		await expect(page).toHaveURL(/\/$/);
-
-		// Daymark is featured on the homepage without a public case study route
+		await expect(page.locator('#projects')).toContainText('Utilitool');
+		await expect(page.locator('#projects')).toContainText('FarmRPG Quest Tracker');
 		await expect(page.locator('#projects')).toContainText('Daymark');
 		await expect(page.locator('#projects')).toContainText('Dec 2026 - Present');
-		await expect(page.locator('a[href="/projects/daymark"]')).toHaveCount(0);
-	});
-
-	test('redirects legacy /projects/quest-wall slug to /projects/farmrpg-quest-tracker', async ({
-		page
-	}) => {
-		await page.goto('/projects/quest-wall');
-		await expect(page).toHaveURL(/\/projects\/farmrpg-quest-tracker$/);
-		await expect(page.locator('h1')).toHaveText('FarmRPG Quest Tracker');
+		await expect(page.locator('a[href^="/projects/"]')).toHaveCount(0);
 	});
 
 	test('mobile viewport has zero horizontal overflow and accessible mobile menu', async ({
