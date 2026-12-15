@@ -16,6 +16,14 @@ Personal portfolio of Richmond Glenn Viloria — AI-native Product Engineer buil
 - Background & Experience: https://rgviloria.vercel.app/#about
 - Contact: https://rgviloria.vercel.app/#contact
 
+## Project Case Studies
+
+- Utilitool: https://rgviloria.vercel.app/projects/utilitool
+- FarmRPG Quest Tracker: https://rgviloria.vercel.app/projects/farmrpg-quest-tracker
+- Moldify: https://rgviloria.vercel.app/projects/moldify
+- Deck — Study Smarter, Plan Better: https://rgviloria.vercel.app/projects/deck
+- Through the Woods: https://rgviloria.vercel.app/projects/through-the-woods
+
 ## Contact
 
 - Email: rg.viloria@proton.me

@@ -33,21 +33,35 @@
 		...(project.githubUrl ? { codeRepository: project.githubUrl } : {})
 	});
 
-	const tocItems = $derived([
-		{ id: 'overview', label: '01 Overview' },
-		{ id: 'origin-problem', label: '02 Origin & Problem' },
-		{ id: 'decisions', label: '03 Evolution & Trade-offs' },
-		{ id: 'architecture', label: '04 Architecture & Process' },
-		...(project.aiWorkflow ? [{ id: 'ai-workflow', label: '05 AI-Assisted Workflow' }] : []),
-		{
-			id: 'lessons',
-			label: project.aiWorkflow ? '06 Challenges & Lessons' : '05 Challenges & Lessons'
-		},
-		{
-			id: 'status',
-			label: project.aiWorkflow ? '07 Implementation Status' : '06 Implementation Status'
+	const tocItems = $derived.by(() => {
+		const items = [
+			{ id: 'overview', label: '01 Overview' },
+			{ id: 'origin-problem', label: '02 Origin & Problem' },
+			{ id: 'decisions', label: '03 Evolution & Trade-offs' },
+			{ id: 'architecture', label: '04 Architecture & Process' }
+		];
+		let num = 5;
+		const pad = (n: number) => String(n).padStart(2, '0');
+		if (project.visuals && project.visuals.length > 0) {
+			items.push({ id: 'visuals', label: `${pad(num++)} Interface & Visuals` });
 		}
-	]);
+		if (project.aiWorkflow) {
+			items.push({ id: 'ai-workflow', label: `${pad(num++)} AI-Assisted Workflow` });
+		}
+		items.push({ id: 'lessons', label: `${pad(num++)} Challenges & Lessons` });
+		items.push({ id: 'status', label: `${pad(num++)} Implementation Status` });
+		return items;
+	});
+
+	const wideVisuals = $derived((project.visuals ?? []).filter((v) => v.layout !== 'portrait'));
+	const portraitVisuals = $derived((project.visuals ?? []).filter((v) => v.layout === 'portrait'));
+	const sectionIndex = $derived.by(() => {
+		const map: Record<string, string> = {};
+		for (const item of tocItems) {
+			map[item.id] = item.label.slice(0, 2);
+		}
+		return map;
+	});
 </script>
 
 <svelte:head>
@@ -245,6 +259,78 @@
 							{project.problemIdentification}
 						</p>
 					</div>
+
+					{#if project.contributions}
+						<div
+							class="space-y-4 rounded-xl border border-[var(--color-hairline-light)] bg-[var(--color-paper)] p-5 sm:p-6"
+						>
+							<h3 class="font-display text-lg font-semibold text-[var(--color-ink)]">
+								Role &amp; individual ownership
+							</h3>
+							<div class="space-y-4 text-sm leading-relaxed sm:text-base">
+								<div>
+									<p
+										class="text-xs font-semibold tracking-wider text-[var(--color-accent-light)] uppercase"
+									>
+										Independently implemented
+									</p>
+									<ul class="mt-2 space-y-2 text-[var(--color-ink-muted)]">
+										{#each project.contributions.independent as item (item)}
+											<li class="flex items-start gap-2.5">
+												<span
+													aria-hidden="true"
+													class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent-light)]"
+												></span>
+												<span>{item}</span>
+											</li>
+										{/each}
+									</ul>
+								</div>
+
+								{#if project.contributions.collaborative && project.contributions.collaborative.length > 0}
+									<div>
+										<p
+											class="text-xs font-semibold tracking-wider text-[var(--color-ink-subtle)] uppercase"
+										>
+											Co-implemented &amp; coordinated
+										</p>
+										<ul class="mt-2 space-y-2 text-[var(--color-ink-muted)]">
+											{#each project.contributions.collaborative as item (item)}
+												<li class="flex items-start gap-2.5">
+													<span
+														aria-hidden="true"
+														class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-ink-subtle)]"
+													></span>
+													<span>{item}</span>
+												</li>
+											{/each}
+										</ul>
+									</div>
+								{/if}
+
+								{#if project.contributions.teamHandled && project.contributions.teamHandled.length > 0}
+									<div>
+										<p
+											class="text-xs font-semibold tracking-wider text-[var(--color-ink-subtle)] uppercase"
+										>
+											Handled by teammates
+										</p>
+										<ul class="mt-2 space-y-2 text-[var(--color-ink-muted)]">
+											{#each project.contributions.teamHandled as item (item)}
+												<li class="flex items-start gap-2.5">
+													<span
+														aria-hidden="true"
+														class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-ink-subtle)]"
+													></span>
+													<span>{item}</span>
+												</li>
+											{/each}
+										</ul>
+									</div>
+								{/if}
+							</div>
+						</div>
+					{/if}
 				</section>
 
 				<section
@@ -347,6 +433,78 @@
 					</div>
 				</section>
 
+				{#if project.visuals && project.visuals.length > 0}
+					<section
+						id="visuals"
+						aria-labelledby="visuals-heading"
+						class="space-y-6 border-t border-[var(--color-hairline-light)] pt-10"
+					>
+						<p
+							class="text-xs font-semibold tracking-[0.14em] text-[var(--color-accent-light)] uppercase"
+						>
+							{sectionIndex['visuals']} · Interface &amp; Visuals
+						</p>
+						<h2
+							id="visuals-heading"
+							class="font-display text-2xl font-bold tracking-tight sm:text-3xl"
+						>
+							Sanitized screenshots &amp; outputs
+						</h2>
+
+						{#if wideVisuals.length > 0}
+							<div class="grid grid-cols-1 gap-6">
+								{#each wideVisuals as visual (visual.src)}
+									<figure
+										class="overflow-hidden rounded-xl border border-[var(--color-hairline-light)] bg-[var(--color-paper)]"
+									>
+										<img
+											src={visual.src}
+											alt={visual.alt}
+											loading="lazy"
+											decoding="async"
+											class="block h-auto w-full"
+										/>
+										<figcaption
+											class="border-t border-[var(--color-hairline-light)] px-4 py-3 text-sm leading-relaxed text-[var(--color-ink-muted)]"
+										>
+											{visual.caption}
+										</figcaption>
+									</figure>
+								{/each}
+							</div>
+						{/if}
+
+						{#if portraitVisuals.length > 0}
+							<div
+								class={`grid grid-cols-1 gap-6 sm:grid-cols-2 ${
+									portraitVisuals.length >= 3 ? 'lg:grid-cols-3' : ''
+								}`}
+							>
+								{#each portraitVisuals as visual (visual.src)}
+									<figure
+										class="flex flex-col overflow-hidden rounded-xl border border-[var(--color-hairline-light)] bg-[var(--color-paper)]"
+									>
+										<div class="flex flex-1 items-center justify-center bg-[#f1f3f6] p-4">
+											<img
+												src={visual.src}
+												alt={visual.alt}
+												loading="lazy"
+												decoding="async"
+												class="max-h-[420px] w-auto rounded-lg object-contain shadow-sm"
+											/>
+										</div>
+										<figcaption
+											class="border-t border-[var(--color-hairline-light)] px-4 py-3 text-sm leading-relaxed text-[var(--color-ink-muted)]"
+										>
+											{visual.caption}
+										</figcaption>
+									</figure>
+								{/each}
+							</div>
+						{/if}
+					</section>
+				{/if}
+
 				{#if project.aiWorkflow}
 					<section
 						id="ai-workflow"
@@ -356,7 +514,7 @@
 						<p
 							class="text-xs font-semibold tracking-[0.14em] text-[var(--color-accent-light)] uppercase"
 						>
-							05 · AI-Assisted Workflow
+							{sectionIndex['ai-workflow']} · AI-Assisted Workflow
 						</p>
 						<h2
 							id="ai-workflow-heading"
@@ -378,7 +536,7 @@
 					<p
 						class="text-xs font-semibold tracking-[0.14em] text-[var(--color-accent-light)] uppercase"
 					>
-						{project.aiWorkflow ? '06' : '05'} · Challenges &amp; Lessons
+						{sectionIndex['lessons']} · Challenges &amp; Lessons
 					</p>
 					<h2
 						id="lessons-heading"
@@ -401,6 +559,27 @@
 							</li>
 						{/each}
 					</ul>
+
+					{#if project.resultsAndLimitations && project.resultsAndLimitations.length > 0}
+						<div class="space-y-3 pt-2">
+							<h3 class="font-display text-lg font-semibold text-[var(--color-ink)]">
+								Substantiated results &amp; limitations
+							</h3>
+							<ul
+								class="max-w-[65ch] space-y-2.5 text-sm leading-relaxed text-[var(--color-ink-muted)] sm:text-base"
+							>
+								{#each project.resultsAndLimitations as item (item)}
+									<li class="flex items-start gap-2.5">
+										<span
+											aria-hidden="true"
+											class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent-light)]"
+										></span>
+										<span>{item}</span>
+									</li>
+								{/each}
+							</ul>
+						</div>
+					{/if}
 				</section>
 
 				<section
@@ -411,7 +590,7 @@
 					<p
 						class="text-xs font-semibold tracking-[0.14em] text-[var(--color-accent-light)] uppercase"
 					>
-						{project.aiWorkflow ? '07' : '06'} · Implementation Status
+						{sectionIndex['status']} · Implementation Status
 					</p>
 					<h2
 						id="status-heading"

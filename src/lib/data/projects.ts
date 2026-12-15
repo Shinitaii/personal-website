@@ -11,6 +11,19 @@ export type StatusBreakdown = {
 	planned?: string[];
 };
 
+export type ContributionScope = {
+	independent: string[];
+	collaborative?: string[];
+	teamHandled?: string[];
+};
+
+export type ProjectVisual = {
+	src: string;
+	alt: string;
+	caption: string;
+	layout?: 'wide' | 'portrait';
+};
+
 export type ProjectDiagramType =
 	| 'utilitool'
 	| 'farmrpg'
@@ -44,12 +57,15 @@ export type Project = {
 	overview: string;
 	originStory: string;
 	problemIdentification: string;
+	contributions?: ContributionScope;
 	productEvolution: string;
 	decisionsAndTradeoffs: DecisionRecord[];
 	architectureHighlights: string[];
 	developmentProcess: string;
 	aiWorkflow?: string;
 	challengesAndLessons: string[];
+	resultsAndLimitations?: string[];
+	visuals?: ProjectVisual[];
 	statusBreakdown: StatusBreakdown;
 };
 
@@ -58,88 +74,132 @@ const rawProjects: Project[] = [
 		slug: 'utilitool',
 		title: 'Utilitool',
 		tagline:
-			'Utility meter-to-bill workflow engine built for financial reliability and operational clarity',
+			'Utility meter-to-bill workflow engine built for financial reliability and data integrity',
 		startPeriod: '2026-05-01',
 		statusLabel: 'Active · Staging Migration',
 		role: 'Solo Product & Systems Engineer',
 		platform: 'Web · Android · API',
 		featured: true,
+		hasCaseStudy: true,
 		diagramType: 'utilitool',
-		tags: ['SvelteKit 5', 'TypeScript', 'Capacitor', 'Express', 'Go', 'PostgreSQL', 'Firestore'],
+		tags: ['SvelteKit 5', 'TypeScript', 'Capacitor 8', 'Express', 'Go', 'PostgreSQL', 'Firestore'],
 		sortYear: 2026,
 		sortRank: 6,
 		summary:
-			'Replaces manual utility meter calculations for Meralco electricity and Manila Water submeters with validated billing cycles, web and mobile capture, OCR suggestions, and payment tracking.',
+			'Replaces manual utility meter calculations for Meralco electricity and Manila Water submeters with validated billing cycles, web and Android capture, human-reviewed OCR suggestions, and payment tracking.',
 		whyBuilt:
-			'Built for my father’s rental operations—with historical billing records dating back to 2023—to prevent arithmetic errors across monthly meter checks.',
+			'Built for my father’s rental operations—with historical billing records dating back to 2023—to improve calculation consistency and eliminate manual arithmetic errors across monthly meter checks.',
 		definingFeatures: [
-			'Financial validation enforcing a 3% cycle consumption tolerance, 5x anomaly detection, and meter rollback protection.',
-			'SvelteKit web dashboard paired with a Capacitor Android companion app for field reading capture and billing review.',
-			'Optional Groq / Ollama Cloud vision OCR with server-side EXIF stripping, human-reviewed suggestions, and rate-EMA cost estimation.'
+			'Financial validation enforcing a 3% cycle consumption tolerance, 5x anomaly detection, meter rollback protection, and per-property meter version isolation.',
+			'Production SvelteKit 5 web dashboard and Capacitor 8 Android app (with camera and ML Kit text recognition) backed by Express, Firebase Functions, and Firestore.',
+			'Server-side Sharp EXIF stripping for Groq / Ollama Cloud vision OCR suggestions, AES-256-GCM encrypted provider keys, and bounded rate-EMA cost estimation.'
 		],
 		overview:
-			'Utilitool manages the operational loop for sub-metered electricity and water across rental properties: capturing meter readings in the field, validating aggregate consumption against official utility statements, generating per-property bills, and tracking collections across monthly cycles.',
+			'Utilitool is an independent meter-to-bill workflow system for Meralco electricity and Manila Water submeters. It handles the full monthly billing loop—capturing readings on desktop or Android, validating consumption against official utility statements, generating per-property bills, and tracking collections—while undergoing a staged backend migration from Express and Firestore to Go and PostgreSQL.',
 		originStory:
-			'My father previously calculated Meralco and Manila Water charges by hand every month—cross-checking current readings against prior logs where one transposed digit meant an inaccurate tenant bill. Utilitool turned that recurring operational risk into a verifiable system he relies on.',
+			'My father previously calculated Meralco and Manila Water charges by hand every month, cross-checking current readings against prior sheets where a single transposed digit caused an inaccurate tenant bill. Utilitool replaced that manual ledger with structured validation and traceable billing records.',
 		problemIdentification:
-			'Submeter billing fails in subtle places: meter replacements break naive delta math, utility rates vary per meter group and billing period, historical data integrity must survive schema changes, and OCR outputs cannot be trusted blindly onto financial records.',
+			'Submeter billing breaks down on real operational edge cases: meter replacements invalidate naive delta math, utility rates vary by meter group and billing period, OCR output cannot be written straight to financial records without human review, and evolving a live billing database requires strict data reconciliation.',
+		contributions: {
+			independent: [
+				'Designed and implemented the entire production stack: Express REST API on Firebase Functions, Firestore data model and Redis caching layer, SvelteKit 5 web dashboard, and Svelte 5 + Capacitor 8 Android companion app.',
+				'Built the billing validation engine (3% cycle tolerance, 5x anomaly detection, rollback protection), per-property meter version tracking, Sharp EXIF-stripping OCR endpoints, AES-256-GCM key encryption, rate-EMA estimation, and admin-only function-calling chatbot.',
+				'Architected and implemented the ongoing staging migration in Go (Chi, pgx, sqlc, Goose migrations, shopspring/decimal) on Cloud Run and Neon PostgreSQL with transaction-scoped Row Level Security and ETL reconciliation.'
+			]
+		},
 		productEvolution:
-			'What began as an Express, Firebase Cloud Functions, and Firestore backend supporting a SvelteKit web dashboard and Android companion app has matured through real monthly billing cycles. After identifying scaling limits in full-history EMA recomputation and Firestore fan-out reads, I introduced bounded queries, a web workflow overhaul, and an incremental Go and PostgreSQL backend migration now rehearsed in staging.',
+			'The live production system runs on Express, Firebase Functions, Firestore, and Redis, serving a SvelteKit 5 web client and Capacitor 8 Android app. As real billing history grew, tracing a 9.1-second create bottleneck exposed full-history Firestore scans and sequential Redis cache writes, which led to bounded queries and parallel cache updates. To gain stronger relational guarantees and transactional billing integrity, I began migrating the backend in staging to Go and Neon PostgreSQL—dropping Redis from the new backend while keeping production on Firebase until readiness and cutover checks are complete.',
 		decisionsAndTradeoffs: [
 			{
-				title: 'Per-property meter version tracking over group-wide resets',
+				title: 'Per-property meter version tracking instead of group-wide resets',
 				context:
-					'Initially, meter version tracking lived on the shared MeterGroup entity, which caused replacing one damaged submeter to affect unrelated properties.',
+					'Early versions stored meter versions on the shared MeterGroup record, so replacing one damaged submeter disrupted unrelated properties on the same utility group.',
 				decision:
-					'Moved version tracking onto individual property-meter-group links (Property.meter_groups) and deprecated the group-level reset endpoints.',
+					'Moved meter version tracking onto individual property-meter-group links and deprecated the shared group-level reset endpoints.',
 				tradeoff:
-					'Requires compatibility mapping for legacy clients during migration, but isolates submeter replacements cleanly per unit.'
+					'Required compatibility mapping for existing clients during transition, but isolates submeter replacements cleanly per property.'
 			},
 			{
-				title: 'Human-reviewed OCR suggestions with privacy stripping',
+				title: 'Human-reviewed OCR suggestions with server-side EXIF stripping',
 				context:
-					'Sending raw smartphone meter or utility-bill photos to third-party vision models risks leaking GPS EXIF data and committing misread digits directly to ledger state.',
+					'Smartphone photos of meters and utility bills can embed GPS EXIF metadata, and vision models can misread digits.',
 				decision:
-					'Re-encode uploaded images server-side via sharp to strip EXIF metadata while preserving orientation, encrypt user-supplied provider keys with AES-256-GCM, and return OCR values purely as pre-filled form suggestions.',
+					'Re-encode uploaded images on the server with Sharp to strip EXIF metadata while preserving orientation, encrypt user-supplied provider API keys with AES-256-GCM, and return OCR output only as editable form suggestions.',
 				tradeoff:
-					'Requires staff confirmation before persistence, ensuring every OCR value still passes the 5x anomaly and 3%/5% cycle tolerance checks.'
+					'Adds a manual confirmation step, ensuring every submitted value still passes the 5x anomaly and 3% cycle tolerance guards.'
 			},
 			{
-				title: 'Rate-EMA cost estimation before official utility rates arrive',
+				title: 'Causal bounded-range rate-EMA estimation and parallel cache writes',
 				context:
-					'Tenants want an early cost expectation once readings are captured, before the utility company’s cycle rate is finalized. Backtesting on staging data showed per-meter-group linear estimation works once consumption is known, whereas forecasting without readings had high error.',
+					'Tenants benefit from an early cost estimate once consumption is recorded, before the official utility rate arrives. Full-history EMA recalculation caused an approximately 9.1-second O(n) latency spike on billing cycle creation.',
 				decision:
-					'Maintain a causal exponential moving average (rate_ema) per meter group using a bounded seed-and-suffix query and parallelized cache writes.',
+					'Compute per-meter-group exponential moving averages using a bounded seed-and-affected-suffix query paired with parallelized batch cache writes.',
 				tradeoff:
-					'Avoided heavy ML infrastructure and fixed a 9.1s full-history create bottleneck, while keeping pending estimates clearly separated from finalized bills.'
+					'Eliminated full-history scans without introducing separate ML infrastructure, while keeping pending estimates clearly separated from finalized bills.'
+			},
+			{
+				title: 'Incremental Go and PostgreSQL staging migration without Redis',
+				context:
+					'Firestore lacked native relational constraints and transactional locking across readings, billings, and cycles.',
+				decision:
+					'Build a contract-verified Go API (Chi, pgx, sqlc, Goose) backed by Neon PostgreSQL with transaction-scoped Row Level Security on Cloud Run, dropping Redis from the staging backend.',
+				tradeoff:
+					'Temporarily maintains two backend implementations during staging rehearsal, reducing cutover risk to live billing data.'
 			}
 		],
 		architectureHighlights: [
-			'Production Express + Firebase Cloud Functions REST API with Firestore, Redis caching, Zod validation, and Swagger/OpenAPI specs.',
-			'Staging Go backend (chi, pgx, sqlc, goose) on Cloud Run + Neon PostgreSQL enforcing transaction-scoped Row Level Security (NOBYPASSRLS + app_rw role).',
-			'Single-tenant staff model (admin, landlord, assistant) with role-gated insight chatbot (admin only) and server-side audit/ADR records.'
+			'Current production: Express REST API on Firebase Functions with Firestore, Redis caching, decimal.js, Zod validation, Sharp image processing, Swagger docs, SvelteKit 5 web client on Vercel, and Svelte 5 + Capacitor 8 Android app.',
+			'Ongoing staging migration: Go API (Chi, pgx, sqlc, Goose, shopspring/decimal) on Cloud Run + Neon PostgreSQL with transaction-scoped Row Level Security, soft-delete/restore/purge cascades, keyset pagination, and no Redis dependency.',
+			'Role-scoped single-tenant staff model with an admin-only function-calling insight chatbot and AES-256-GCM encrypted third-party LLM/vision keys.'
 		],
 		developmentProcess:
-			'Driven by written architecture decision records (decisions/), contract ADRs before backend migration, rehearsal dry-runs with reconciliation gates for Firestore-to-PostgreSQL data sync, and Playwright + Go integration verification.',
+			'Guided by written architecture decision records, explicit API behavioral contracts for the Go migration, Jest + Supertest suites for the Express API, 33 Go test files covering domain logic and RLS/ETL behavior, and Playwright E2E checks on the web client.',
 		aiWorkflow:
-			'AI agents assist with scoped migration slices, contract verification, and UI refactoring under explicit repository instructions (CLAUDE.md, decisions/, and contract specs). Every schema rule, privacy boundary, data migration dry-run, and production readiness gate remains human-directed and verified.',
+			'AI coding agents assist with scoped migration slices, contract checks, and UI refactoring under explicit module guides and written decision records. Schema constraints, privacy boundaries, ETL reconciliation dry-runs, and staging-to-production readiness gates remain strictly human-directed.',
 		challengesAndLessons: [
-			'Tracing a 9.1s POST /billing-cycles request uncovered a linear O(n) full-history Firestore scan and sequential Redis writes; switching to a causal bounded query and parallelized cache batches solved root latency.',
-			'Backtesting historical staging exports exposed two orphaned seed-duplicate billings, proving why reconciliation checks matter before migrating databases.'
+			'Tracing the 9.1-second billing-cycle creation delay revealed two compounding bottlenecks: an O(n) full-history Firestore scan and sequential per-item Redis round-trips.',
+			'Backtesting historical staging exports uncovered two orphaned seed-duplicate billings, demonstrating why automated reconciliation checks are essential before migrating financial records.'
+		],
+		resultsAndLimitations: [
+			'Used actively in real monthly billing operations for my father’s rental properties (historical records dating back to 2023).',
+			'Automated verification spans Jest/Supertest (Express API), 33 Go test files (staging API and ETL), and Playwright E2E web suites.',
+			'Limitation: The Go and Neon PostgreSQL backend is in staging; Firebase Functions and Firestore remain the active production backend until staging readiness, backup/restore drills, and cutover sign-off are complete.'
+		],
+		visuals: [
+			{
+				src: '/images/projects/utilitool/dashboard-overview.webp',
+				alt: 'Utilitool staging web dashboard displaying overdue billing attention cards, remaining monthly readings, financial summary, and recent billing cycles with property names redacted',
+				caption:
+					'Staging web dashboard (Go/PostgreSQL migration build) summarizing overdue balances, reading readiness, occupancy, and recent billing cycles.',
+				layout: 'wide'
+			},
+			{
+				src: '/images/projects/utilitool/billings-collections.webp',
+				alt: 'Utilitool Billings and Collections screen showing billed, collected, and outstanding totals alongside cycle cards with print slips, collections, edit, and reopen actions',
+				caption:
+					'Billings and Collections workspace supporting cycle-level tracking, slip printing, edits, and reopen-and-correct workflows.',
+				layout: 'wide'
+			},
+			{
+				src: '/images/projects/utilitool/meter-readings.webp',
+				alt: 'Utilitool Meter Readings interface showing monthly submeter readiness, batch and single recording tabs, and versioned reading history rows with unit names redacted',
+				caption:
+					'Meter Readings workflow pairing batch submeter entry with per-property versioned reading history.',
+				layout: 'wide'
+			}
 		],
 		statusBreakdown: {
 			implemented: [
-				'Full-stack Express + Firebase Functions + Firestore API, SvelteKit 5 web app, and Svelte + Capacitor Android app.',
-				'3% cycle tolerance validation, 5x anomaly guard, rollback prevention, and per-property meter version tracking.',
-				'Groq / Ollama Cloud vision OCR with server-side EXIF stripping, AES-256-GCM key encryption, admin-only insight chatbot, and rate-EMA pending cost estimates.'
+				'Production Express + Firebase Functions + Firestore + Redis API, SvelteKit 5 web dashboard, and Capacitor 8 Android app.',
+				'3% cycle tolerance validation, 5x anomaly detection, rollback protection, per-property meter version tracking, Sharp EXIF stripping, AES-256-GCM key encryption, rate-EMA pending estimates, and admin-only function-calling chatbot.'
 			],
 			historical: [
-				'Meter-group-wide current_version and POST /:id/reset model (deprecated and superseded by per-property version tracking).',
-				'Legacy in-repo rag.ts retrieval helper (removed in favor of standalone RAG indexing).'
+				'Shared MeterGroup version tracking and group-wide reset endpoints (deprecated and replaced by per-property version tracking).',
+				'Redis caching layer (retained in current Express/Firestore production, intentionally dropped from the Go/PostgreSQL staging backend).'
 			],
 			planned: [
-				'Production cutover to the Go and Neon PostgreSQL backend following staging readiness sign-off.',
-				'Legacy Firebase/Firestore retirement and post-cutover product refinements.'
+				'Production cutover from Express/Firestore to the staging Go + Neon PostgreSQL backend after final readiness and backup/restore verification.',
+				'Retirement of the legacy Firebase/Firestore backend following post-cutover soak verification.'
 			]
 		}
 	},
@@ -147,95 +207,128 @@ const rawProjects: Project[] = [
 		slug: 'farmrpg-quest-tracker',
 		title: 'FarmRPG Quest Tracker',
 		tagline:
-			'Independent FarmRPG quest tracker connecting progression, shared inventory, and crafting',
+			'Community questline planner and resource simulator modeling 600+ questlines and crafting dependencies',
 		startPeriod: '2026-07-01',
 		statusLabel: 'Live · Active Development',
-		role: 'Creator & Maintainer',
+		role: 'Solo Developer & Maintainer',
 		platform: 'Web · Cloudflare Pages',
 		featured: true,
+		hasCaseStudy: true,
 		diagramType: 'farmrpg',
 		tags: ['SvelteKit 5', 'TypeScript', 'Tailwind CSS', 'Cloudflare Pages', 'Vitest', 'Playwright'],
 		liveUrl: 'https://farm-rpg-quest-tracker.pages.dev',
 		sortYear: 2026,
 		sortRank: 5,
 		summary:
-			'An independent FarmRPG quest tracker that connects quest progression, shared inventory, crafting requirements, and resource planning into a unified workflow.',
+			'An independent FarmRPG quest tracker that connects quest progression, shared inventory simulation, recursive crafting dependencies, and Craftworks optimization into a unified browser workspace.',
 		whyBuilt:
-			'Built from my own experience managing long questlines, where community spreadsheets required manual synchronization and could not adequately account for shared inventory, crafting requirements, and competing resource demands.',
+			'Built from my own experience managing long questlines, where community spreadsheets required manual synchronization and could not account for shared inventory, recursive crafting requirements, and competing resource demands.',
 		definingFeatures: [
-			'Sequential queue simulation with transitive upstream quest prerequisite tracking and shared inventory accounting.',
-			'Recursive crafting dependency analysis, Live Acquisition Summary, Resource Saver perk calculations, and Craftworks branch-and-bound slot recommendations.',
-			'Hard Cap vs. Soft Cap shortfall indicators, offline-first localStorage persistence, paste/file imports, and 250-char chunked in-game trade request exports.'
+			'Sequential multi-chain inventory simulation across 603 questlines and 2,610 quests with transitive upstream prerequisite tracking and shared stock deduction.',
+			'Unified Resource Viewer (Results List, Shortfall Summary, Live Acquisition Summary), recursive craft planning, Resource Saver perk support, and branch-and-bound Craftworks optimization.',
+			'Edge-cached static JSON catalogs on Cloudflare Pages, offline-first localStorage persistence with JSON backups, unmatched-quest import diagnostics, and 250-char trade list export.'
 		],
 		overview:
-			'FarmRPG Quest Tracker is an unofficial, free, non-commercial web application for FarmRPG players. Rather than juggling separate community spreadsheets and wiki tabs, players import their in-game data once, queue multiple questlines in priority order, and inspect quest progression, crafting dependencies, drop sources, and shortfalls in one unified workspace.',
+			'FarmRPG Quest Tracker is an unofficial, free, non-commercial web application built for players of the browser game FarmRPG and listed on the game’s Community Guides wiki. Across 603 questlines, 2,610 quests, 1,589 items, and 328 crafting recipes, players import their in-game data once, queue questlines in priority order, and inspect exact resource wall points, recursive crafting chains, drop sources, and optimization suggestions.',
 		originStory:
-			'While working through long multi-stage questlines alongside competing requests, single-chain spreadsheets kept breaking down: items consumed by an earlier quest quietly starved later ones, and intermediate craft chains had to be tracked by hand. I built the tracker I wished existed and published it openly for other players.',
+			'While progressing through long multi-stage questlines alongside competing requests, single-chain spreadsheets kept breaking down: materials consumed by an earlier quest quietly starved later ones, and nested crafting chains had to be reconciled by hand. I built the tracker I wanted to use and released it openly for the player community.',
 		problemIdentification:
-			'Existing spreadsheets lacked cross-questline inventory threading, transitive prerequisite expansion, accurate deduction of intermediate craft ingredients used earlier in a queue, mobile-safe import for large inventories, and gating for skills, tower level, NPC friendships, mining floors, and seasonal date windows.',
+			'Accurate FarmRPG planning is a stateful dependency problem: queued questlines compete for the same inventory, intermediate crafts consume raw ingredients needed downstream, bag capacity creates hard blockers on unmailable items, and live game updates cause catalog drift when new quests release before static data is updated.',
+		contributions: {
+			independent: [
+				'Designed, implemented, deployed, and maintain the entire SvelteKit 5 + TypeScript application on Cloudflare Pages across 31 versioned releases.',
+				'Built the pure TypeScript simulation engines: sequential queue diffing, transitive prerequisite expansion, real-time eligibility gating, recursive craft dependency solver, Resource Saver calculations, and branch-and-bound Craftworks recommendation algorithm.',
+				'Built the static JSON catalog workflow, incremental maintainer paste-parser CLI tools, universal paste/file importer with unmatched-quest diagnostics, and 145 automated Vitest and Playwright test files.'
+			]
+		},
 		productEvolution:
-			'Started as a paste parser and sequential wall-point detector, the tracker evolved into a unified workspace combining Results List, Shortfall Summary, Live Acquisition Summary, and a branch-and-bound Craftworks recommendation panel. Subsequent updates added transitive upstream prerequisite tracking, Resource Saver perk support, acronym-ranked search, text-file imports to bypass mobile clipboard limits, Mining Floors tracking, and an in-app changelog and development blog.',
+			'Launched as a paste parser and sequential wall-point detector, the tracker expanded across 31 releases into a unified planning workspace. Major milestones included adopting edge-cached static JSON catalogs, adding transitive upstream prerequisite tracking, Resource Saver perk calculations, a branch-and-bound Craftworks optimizer, Mining Floors tracking, acronym-ranked search, .txt/.log file imports for mobile clipboard limits, and an in-app changelog and development blog.',
 		decisionsAndTradeoffs: [
 			{
-				title: 'Zero-backend client-side persistence over user accounts',
+				title: 'Static edge-cached JSON catalogs as the local source of truth',
 				context:
-					'A free fan utility should not require account creation or server storage overhead just to track quest inventory.',
+					'Relying on external runtime data fetching adds latency, availability risk, and unnecessary coupling.',
 				decision:
-					'Run all simulation, parsing, and persistence locally in the browser (localStorage) with full JSON export/import backups.',
+					'Maintain local source-of-truth JSON catalogs (questlines, items, recipes, sources) updated incrementally via paste-parser CLI scripts and served as edge-cached static files on Cloudflare Pages.',
 				tradeoff:
-					'Delivers zero-cost hosting, privacy, and offline reliability, trading automatic cross-device sync for manual JSON backups.'
+					'Keeps initial JS bundles small and eliminates runtime external dependencies, at the cost of manual incremental catalog updates when new in-game quests release.'
 			},
 			{
-				title: 'Edge-cached static JSON catalogs after upstream API closure',
+				title: 'Client-side localStorage persistence with JSON backups',
 				context:
-					'FarmRPG’s upstream GraphQL endpoint became private, breaking automated bulk data fetching.',
+					'A free community utility should not force account signups or store player data on a backend server.',
 				decision:
-					'Maintain local source-of-truth JSON catalogs updated incrementally via maintainer paste-parser CLI scripts, served as fetchable static files edge-cached via Cloudflare _headers rules.',
+					'Run all parsing, simulation, and persistence locally in browser localStorage with full JSON export/import backups.',
 				tradeoff:
-					'Keeps initial JS bundles small and resilient to upstream API changes, while requiring manual incremental updates when new quests release.'
+					'Provides zero-cost hosting, privacy, and offline usability, trading automatic multi-device sync for manual JSON backups.'
 			},
 			{
-				title: 'Bounded branch-and-bound search for Craftworks recommendations',
+				title: 'Bounded branch-and-bound search for Craftworks optimization',
 				context:
-					'Exhaustive recipe slot selection can grow quickly on large queues and must stay responsive inside the browser.',
+					'Evaluating Craftworks slot combinations across large quest queues can expand rapidly and must never freeze the browser tab.',
 				decision:
-					'Use branch-and-bound search with deadline and node-cap overrides that preserve the best evaluated setup on interruption while keeping Craftworks recommendations separated from the live Acquisition view.',
+					'Use branch-and-bound search with deadline and node-cap overrides that preserve the best evaluated configuration on interruption, keeping optimization recommendations separate from the live Acquisition view.',
 				tradeoff:
-					'Guarantees responsive browser execution and clear separation between live deficits and automation suggestions, while deferring Web Worker offloading.'
+					'Maintains predictable browser responsiveness and clear distinction between live shortfalls and automation suggestions, while deferring Web Worker offloading.'
 			}
 		],
 		architectureHighlights: [
-			'Pure TypeScript calculation engines under src/lib/quest/calc/ (queue diffing, prerequisite expansion, eligibility gating, recursive craft trees, and branch-and-bound Craftworks search) decoupled from Svelte 5 UI components.',
-			'Unified auto-detecting text and .txt/.log file parser handling inventory, player stats, bank silver, mining floors, perks, and completed quests.',
-			'Hard Cap vs. Soft Cap classification and greedy 250-character chat export chunker (LF ((Item)) xCount) respecting in-game chat limits.'
+			'SvelteKit 5 + TypeScript + Tailwind CSS v4 static web app deployed to Cloudflare Pages with edge caching.',
+			'Pure TypeScript domain engines decoupled from UI components: sequential queue diffing, transitive prerequisite tracking, skill/NPC/seasonal eligibility gating, recursive craft trees, Resource Saver perks, and branch-and-bound Craftworks search.',
+			'Client-side localStorage persistence, unified smart text and file importer with unmatched-quest diagnostics for catalog drift, Hard Cap vs. Soft Cap shortfall flags, and 250-character chunked in-game trade request export.'
 		],
 		developmentProcess:
-			'Built with strict TDD across Vitest unit suites (diffing, parsers, craft trees, Craftworks search, persistence), Playwright browser component tests, production-gate E2E suites, and written decision records.',
+			'Maintained with TDD and written decision records across 145 Vitest unit, browser component, and Playwright E2E test files covering queue diffing, recursive craft trees, Craftworks search bounds, persistence, and import edge cases.',
 		aiWorkflow:
-			'Guided AI agents using structured AGENTS.md architecture maps, strict TDD workflows, and explicit decision records (docs/decision-*.md)—separating automated calculation verification from visual acceptance, which remains human-reviewed.',
+			'AI agents assist with scoped feature slices and regression tests under strict repository guides (AGENTS.md) and written decision records. Algorithm contracts, search bounds, catalog updates, and visual acceptance remain human-reviewed.',
 		challengesAndLessons: [
-			'Early versions counted shared craft ingredients optimistically across multiple quests; fixing sequential ingredient consumption surfaced true downstream deficits.',
-			'Mobile browsers truncated large inventory clipboards, prompting direct .txt and .log file upload support.'
+			'Early versions counted shared craft ingredients optimistically across multiple quests; fixing sequential ingredient deduction surfaced true downstream shortages.',
+			'Real player feedback exposed catalog data drift when new in-game quests launched before catalog updates; completed-quest import diagnostics now surface unmatched quest names clearly instead of silently miscounting progress.',
+			'Mobile browsers truncated large clipboard pastes, prompting direct .txt and .log file import support.'
+		],
+		resultsAndLimitations: [
+			'Live on Cloudflare Pages, listed on FarmRPG’s Community Guides wiki, modeling 603 questlines, 2,610 quests, 1,589 items, and 328 recipes across 31 versioned releases.',
+			'Verified by 145 automated Vitest and Playwright test files.',
+			'Limitations: Catalog updates require manual incremental maintenance after game updates; Web Worker offloading for larger exhaustive Craftworks searches is not yet implemented and remains deferred.'
+		],
+		visuals: [
+			{
+				src: '/images/projects/farmrpg-quest-tracker/workspace-wall-points.webp',
+				alt: 'Live FarmRPG Quest Tracker workspace showing imported player stats, queued questlines, and an expanded questline wall point with craft tree and unmailable indicators',
+				caption:
+					'Live workspace showing imported player stats, priority-ordered questline queue, and exact wall-point detection with inline craft tree links.',
+				layout: 'wide'
+			},
+			{
+				src: '/images/projects/farmrpg-quest-tracker/shortfall-summary.webp',
+				alt: 'FarmRPG Quest Tracker By Item shortfall summary aggregating deficits across queued questlines with Hard Cap indicators',
+				caption:
+					'Combined Shortfall Summary rolling up missing items across queued questlines and flagging unmailable Hard Cap bottlenecks.',
+				layout: 'wide'
+			},
+			{
+				src: '/images/projects/farmrpg-quest-tracker/acquisition-crafting.webp',
+				alt: 'FarmRPG Quest Tracker Live Acquisition Summary showing searchable remaining crafting and gathering items with drop locations and Can Not Mail badges',
+				caption:
+					'Live Acquisition Summary surfacing remaining crafting and gathering requirements alongside inline drop locations.',
+				layout: 'wide'
+			}
 		],
 		statusBreakdown: {
 			implemented: [
 				'Unified Resource Viewer (Results List, Shortfall Summary, Live Acquisition Summary) with sequential queue simulation and transitive upstream prerequisite tracking.',
-				'Recursive craft tree, Resource Saver perk calculations, Craftworks branch-and-bound recommendations, and Hard Cap vs. Soft Cap shortfall indicators.',
-				'Universal paste and file importer, Mining Floors dashboard, eligibility engine, Buddy.farm links, 250-char chunked trade list export, acronym-ranked search, /blog, and /changelog.'
-			],
-			historical: [
-				'Automated bulk GraphQL questline fetcher (fetch-questlines.mjs), retired after the upstream API closed and replaced by incremental paste-parsing tools.'
+				'Recursive craft dependency analysis, Resource Saver perk support, and shipped Craftworks branch-and-bound recommendations with deadline/node limits.',
+				'Offline-first localStorage persistence, JSON backups, universal paste/file importer with unmatched-quest diagnostics, Hard/Soft Cap flags, Mining Floors, acronym search, 250-char trade export, /blog, and /changelog.'
 			],
 			planned: [
-				'Web Worker offloading for larger exhaustive Craftworks searches (explicitly deferred).'
+				'Web Worker offloading for larger exhaustive Craftworks searches (explicitly deferred; not currently implemented).'
 			]
 		}
 	},
 	{
 		slug: 'daymark',
 		title: 'Daymark',
-		tagline:
-			'Intentional desktop task and planning application built around predictable scheduling',
+		tagline: 'Local-first desktop workspace for structured projects, tasks, notes, and schedules',
 		startPeriod: '2026-12-01',
 		statusLabel: 'Active · In Development',
 		role: 'Creator & Systems Engineer',
@@ -243,95 +336,75 @@ const rawProjects: Project[] = [
 		featured: true,
 		hasCaseStudy: false,
 		diagramType: 'daymark',
-		tags: ['Rust', 'SQLite', 'Svelte 5', 'TypeScript', 'Tauri'],
+		tags: ['Rust', 'Tauri 2', 'SQLite', 'Svelte 5', 'TypeScript', 'TipTap 3'],
 		sortYear: 2026,
 		sortRank: 4,
 		summary:
-			'An intentional task and planning application designed around structured relationships, predictable scheduling behavior, and clear distinctions between projects, tasks, and notes.',
+			'A local-first desktop workspace for organizing projects, tasks, notes, and recurring schedules around predictable planning and execution—built with Rust, Tauri 2, Svelte 5, TypeScript, and bundled SQLite without cloud accounts or remote synchronization.',
 		whyBuilt:
-			'Originated from practical productivity friction and the desire to build a local-first planning system whose scheduling, recurrence, and navigation behavior stay deliberate and understandable.',
+			'Originated from practical productivity friction and the goal of keeping relevant work context structured, local, and predictable across projects, tasks, notes, and recurring schedules.',
 		definingFeatures: [
 			'Explicit first-class Projects, Tasks, and Notes where deleting a project or task never deletes shared notes, paired with strict 1-level View-first inline previews.',
-			'Date-based occurrences and recurring task completion anchored to the current period occurrence, with Task Overview cards, Groups, and default launch schedule filters.',
-			'Local-first SQLite persistence (rusqlite) in a Rust/Tauri 2 desktop architecture with Svelte 5, TipTap rich-text editing, system tray notifications, and automated state-transition tests.'
+			'Predictable date-based scheduling and recurring-task completion semantics anchored to the current period occurrence.',
+			'Rust and Tauri 2 desktop architecture with bundled SQLite persistence, Svelte 5 and TypeScript frontend, TipTap 3 rich-text editing, and automated state-transition testing.'
 		],
 		overview:
-			'Daymark is a proprietary, closed-source local-first desktop workspace currently in active development. Combining the immediate visibility of a physical whiteboard (Universal Capture, Task Overview, Pinned panel, and a session-only Recent rail) with structured projects, tasks, scheduling, recurrence, and relational notes, it runs entirely locally without cloud accounts or remote sync.',
+			'Daymark is a proprietary, closed-source, local-first desktop workspace currently in active development.',
 		originStory:
-			'Built out of recurring friction with productivity tools whose recurring tasks, completion states, and navigation behave inconsistently. Daymark is designed from first principles around deliberate, documented product rules rather than ad-hoc feature accumulation.',
+			'Built from practical productivity friction to keep active projects, tasks, notes, and recurring schedules structured and predictable on desktop without external accounts.',
 		problemIdentification:
-			'Task managers frequently blur projects, tasks, and notes, leave recurring-task completion semantics ambiguous across dates, allow circular inline nesting, and lose user context when switching filters or overlays.',
+			'Productivity tools frequently blur entity boundaries, leave recurring completion rules ambiguous, and lose user context across views.',
 		productEvolution:
-			'Built in Rust, Tauri 2, bundled SQLite, Svelte 5, TypeScript, and TipTap 3, Daymark evolved through documented ADRs and alignment specs covering schema migrations, View-first 1-level inline embedding, layered Escape capture-phase dismissal, Groups, Difficulty/Priority metadata, and desktop tray notifications—while keeping subtasks explicitly deferred from active scope.',
+			'Under active desktop development with Rust, Tauri 2, bundled SQLite, Svelte 5, TypeScript, and TipTap 3.',
 		decisionsAndTradeoffs: [
 			{
-				title: 'First-class entities with strict 1-level contextual inline embedding',
+				title: 'Deferring subtasks and cloud sync from active scope',
 				context:
-					'Overloading one generic item model blurs scheduling rules, while unbounded inline previews invite recursive or circular UI nesting.',
+					'Adding nested subtasks or remote sync before core local scheduling and navigation stabilize introduces compounding state complexity.',
 				decision:
-					'Keep Projects, Tasks, and Notes as distinct entities (deleting a project or task never deletes shared notes) and cap inline previews at strictly 1 level deep in View-first mode with an Open action for standalone navigation.',
+					'Focus active development on local-first SQLite persistence, first-class Projects/Tasks/Notes, and predictable recurrence while keeping subtasks deferred.',
 				tradeoff:
-					'Requires disciplined UI state management and layered Escape handling, while keeping navigation predictable and eliminating circular nesting.'
-			},
-			{
-				title: 'Local-first SQLite persistence with a Rust desktop backend',
-				context:
-					'Personal planning tools benefit from immediate responsiveness, structured relational queries, and full local data ownership without external accounts.',
-				decision:
-					'Pair a Svelte 5 and TypeScript frontend with a Tauri 2 and Rust backend backed by bundled SQLite (rusqlite) and explicit schema migrations.',
-				tradeoff:
-					'Prioritizes desktop speed, offline reliability, and transactional integrity over cloud sync or mobile targets.'
-			},
-			{
-				title: 'Deferring subtasks from active implementation scope',
-				context:
-					'Introducing nested subtasks early compounds scheduling, recurrence, and completion-state complexity.',
-				decision:
-					'Explicitly defer subtasks from active implementation scope until core project, task, note, and recurrence semantics are proven.',
-				tradeoff:
-					'Keeps the core behavioral model coherent and testable rather than shipping half-specified hierarchy rules.'
+					'Keeps the core workspace coherent and verifiable while deferring cloud sync and nested subtasks.'
 			}
 		],
 		architectureHighlights: [
-			'Rust and Tauri 2 desktop core (rusqlite bundled SQLite, chrono/chrono-tz, tray-icon, autostart, single-instance) managing migrations, scheduling, and recurring-task occurrences.',
-			'Svelte 5, TypeScript, and TipTap 3 workspace featuring Universal Capture, Pinned and session-only Recent panels, persistent selection and filtering, and View-first 1-level inline previews.',
-			'Written architecture and alignment docs paired with Vitest, Testing Library, and Rust tests verifying complex state transitions.'
+			'Rust and Tauri 2 desktop backend with bundled SQLite persistence.',
+			'Svelte 5, TypeScript, and TipTap 3 frontend workspace.'
 		],
 		developmentProcess:
-			'Guided by written architecture docs, ADRs, explicit non-goals (no cloud sync, no autonomous AI features, subtasks deferred), and automated frontend and Rust test suites.',
+			'Guided by documented product alignment specs, architecture decision records, and automated frontend and Rust test suites.',
 		challengesAndLessons: [
-			'Anchoring recurring task checkboxes to the current period occurrence and enforcing capture-phase layered Escape handling required explicit behavioral contracts before implementation.'
+			'Defining explicit behavioral contracts for recurring completion and inline context navigation before implementation prevents subtle UI drift.'
 		],
 		statusBreakdown: {
 			implemented: [
-				'Whiteboard-clarity desktop workspace (Universal Capture, Task Overview, Pinned panel, session-only Recent rail) with first-class Projects, Tasks, and Notes.',
-				'Local-first bundled SQLite persistence in Rust/Tauri 2, date-based scheduling and recurrence anchored to current period occurrences, Groups, Difficulty/Priority, and system tray notifications.',
-				'Strict 1-level View-first contextual inline embedding, layered Escape dismissal, persistent selection/filtering, and automated frontend and Rust test suites.'
+				'Local-first desktop workspace built on Rust, Tauri 2, bundled SQLite, Svelte 5, TypeScript, and TipTap 3.'
 			],
 			planned: [
-				'Continued active development toward a stable desktop release (no public release timeline announced).',
-				'Subtasks remain explicitly deferred from active implementation scope.'
+				'Continued active development of core workspace interactions, polish, and verification milestones (no public release timeline announced).',
+				'Subtasks remain explicitly deferred from active scope.'
 			]
 		}
 	},
 	{
 		slug: 'moldify',
 		title: 'Moldify',
-		tagline: 'Multi-platform mold identification and crop monitoring platform',
+		tagline: 'AI-assisted mold investigation system for the Bureau of Plant Industry',
 		startPeriod: '2025-08-01',
-		endPeriod: '2026-05-01',
-		statusLabel: 'Completed · Academic Capstone',
-		role: 'Lead Developer',
-		platform: 'Web · Mobile · API',
+		endPeriod: '2026-04-01',
+		statusLabel: 'Completed & Deployed · Apr 2026',
+		role: 'Algorithm Developer & Backend Programmer',
+		platform: 'Android · Web · Cloud API',
 		featured: false,
+		hasCaseStudy: true,
 		diagramType: 'moldify',
 		tags: [
-			'PyTorch',
-			'Flask',
 			'Node.js',
 			'Express',
-			'Next.js',
-			'Flutter',
+			'TypeScript',
+			'Python',
+			'Flask',
+			'TensorFlow',
 			'AWS Lambda',
 			'Firebase'
 		],
@@ -339,183 +412,366 @@ const rawProjects: Project[] = [
 		sortYear: 2025,
 		sortRank: 3,
 		summary:
-			'Image-and-metadata mold classification paired with serverless backend integration and Next.js web and Flutter mobile applications.',
+			'BSCS thesis system digitizing the Bureau of Plant Industry’s Crop Pest Management Division mold investigation workflow across Client, Mycologist, Administrator, and Community modules.',
 		whyBuilt:
-			'Started as a teammate’s initiative alongside mycologists to help farmers recognize mold genus patterns earlier across crop samples.',
+			'Built to digitize manual mold sample intake, microscopic image classification, and mycologist verification workflows for the Bureau of Plant Industry.',
 		definingFeatures: [
-			'Multi-platform REST orchestration across Firebase Functions, AWS Lambda, Next.js web, and Flutter mobile.',
-			'Multimodal CNN-ANN inference layer combining microscopic image features with sample metadata.',
-			'Client and server caching layers (Redis, SWR, Dio) with GitHub Actions CI/CD.'
+			'Multi-cloud backend: Node.js/Express/TypeScript API on Firebase Functions paired with a CPU-only Python Flask ML service on AWS Lambda (ECR, S3, API Gateway, CloudFront).',
+			'Microscopic image InceptionV3 CNN, MLP ANN, multimodal fusion, and Grad-CAM explainability behind an 85% human-in-the-loop confidence threshold.',
+			'Four-module workflow (Client, Mycologist, Administrator, Community) across Flutter Android and Next.js web clients.'
 		],
 		overview:
-			'Moldify is a multi-platform thesis application pairing a Next.js web client and Flutter mobile app with serverless APIs and a PyTorch inference service for analyzing crop mold samples and recording monitoring history.',
+			'MOLDIFY (AI-Assisted Mold Investigation System Using CNN and ANN for the Bureau of Plant Industry) is a deployed BSCS thesis platform spanning Flutter Android apps, a Next.js web portal on Vercel, a Firebase Functions API, and a CPU-only AWS Lambda inference service supporting Client, Mycologist, Administrator, and Community workflows.',
 		originStory:
-			'A teammate brought the domain idea from conversations around agricultural crop spoilage and collaboration with mycologists. I stepped in as lead developer to design and connect the backend API, ML inference bridge, and frontend proxy layers.',
+			'The thesis targeted the Bureau of Plant Industry’s Crop Pest Management Division, where mold investigation relied on manual handling and disconnected records. I owned the backend API, ML pipeline, and AWS deployment infrastructure while collaborating with teammates on the web and mobile applications.',
 		problemIdentification:
-			'Running deep learning image inference reliably from mobile devices with intermittent connectivity requires separating lightweight API orchestration from compute-heavy Python inference and caching repeated lookups.',
+			'Serving microscopic image classification and Grad-CAM visualizations to mobile field users under a student budget required isolating Python ML dependencies from core CRUD APIs, avoiding idle GPU hosting costs, and keeping mycologists in control of uncertain predictions.',
+		contributions: {
+			independent: [
+				'Main Node.js, Express, and TypeScript REST API on Firebase Functions and Firebase integration (Auth, Firestore, Cloud Storage, FCM).',
+				'Python Flask ML inference service, KDD and ML pipeline, InceptionV3 CNN, MLP ANN, multimodal fusion, and Grad-CAM explainability implementation.',
+				'Frontend proxy connecting client applications to backend services, plus AWS deployment infrastructure (ECR, S3, CPU-only Lambda, API Gateway, CloudFront).'
+			],
+			collaborative: [
+				'Co-implemented the Next.js web application, Flutter Android application, and system diagrams (ERD, Data Dictionary, DFD).',
+				'Co-tested functional test cases, Apache JMeter non-functional load tests, and thesis evaluation.'
+			]
+		},
 		productEvolution:
-			'Built across multiple repositories under the fortran-thesis organization: an Express/Firebase core API, a Flask + PyTorch classification service on AWS, a Next.js web interface, and a Flutter mobile app unified via CI/CD workflows.',
+			'Moved from initial thesis design through model comparison, multi-cloud deployment, and formal load and usability testing. While an early conceptual network diagram depicted GPU EC2/VPC hosting, the implemented deployment used containerized CPU-only AWS Lambda with S3 model storage, ECR, API Gateway, and CloudFront to eliminate idle GPU cost.',
 		decisionsAndTradeoffs: [
 			{
-				title: 'Separate Node.js orchestration API from Python ML service',
+				title: 'InceptionV3 over VGG16 on CPU-only AWS Lambda',
 				context:
-					'Bundling PyTorch inference directly inside standard CRUD endpoints would inflate cold starts and couple application auth/data to ML dependencies.',
+					'Dedicated GPU instances incurred continuous idle costs unsuitable for a thesis deployment, while VGG16’s parameter count slowed CPU inference.',
 				decision:
-					'Keep CRUD, auth, and caching in Express/Firebase Functions while isolating PyTorch inference behind a dedicated Flask endpoint.',
+					'Selected InceptionV3 for its lower parameter count and compute efficiency, deploying the Flask inference container on CPU-only AWS Lambda with model weights stored in S3 and managed via ECR.',
 				tradeoff:
-					'Adds an internal service boundary and deployment target, while allowing independent scaling and caching.'
+					'Eliminated idle GPU costs and kept deployment serverless, at the cost of CPU concurrency and cold-start latency limits observed during Mycologist load testing.'
 			},
 			{
-				title: 'Honest qualification of controlled-dataset evaluation',
+				title: 'Human-in-the-loop 85% confidence threshold and manual photo validation',
 				context:
-					'The CNN-ANN model was trained and evaluated on 571 labeled microscopic images across 6 genus categories.',
+					'Automated mold classification on microscopic samples carries real risk if low-confidence predictions or poor uploads bypass expert review.',
 				decision:
-					'Present model evaluation strictly within the context of that limited, controlled dataset rather than claiming generalized field accuracy.',
+					'Kept the Mold Scanner mobile-only, enforced an 85% confidence threshold before surfacing automated guidance, included Grad-CAM visual explanations, and retained manual administrator photo validation rather than building an automated photo validator.',
 				tradeoff:
-					'Highlights real-world data collection as a prerequisite before agricultural production reliance.'
+					'Adds manual review effort for administrators and mycologists, preserving scientific accountability over automated convenience.'
 			}
 		],
 		architectureHighlights: [
-			'Serverless REST API on Firebase Functions and AWS Lambda connected through GitHub Actions CI/CD.',
-			'Multimodal CNN-ANN model trained on 571 labeled microscopic images across 6 genus categories (the reported 91.7% evaluation result reflects this limited thesis dataset rather than broad field conditions).',
-			'Layered caching with Redis on the backend, SWR on Next.js web, and Dio interceptors on Flutter mobile.'
+			'Node.js, Express, and TypeScript main API on Firebase Functions integrated with Firebase Auth, Firestore, Cloud Storage, and Cloud Messaging.',
+			'Python Flask inference service (TensorFlow/Keras, OpenCV, Scikit-learn) running on CPU-only AWS Lambda with S3, ECR, API Gateway, and CloudFront.',
+			'Next.js + Tailwind CSS web portal on Vercel and Flutter Android applications with a dedicated frontend proxy layer.'
 		],
 		developmentProcess:
-			'Coordinated multi-repo development across web, mobile, backend, and ML teammates with automated CI pipelines.',
+			'Thesis engineering lifecycle spanning KDD data preparation, model evaluation on held-out microscopic imagery, multi-cloud deployment, functional testing, Apache JMeter load testing, and ISO/IEC 25010 and SUS evaluation (4-point Likert scale).',
 		challengesAndLessons: [
-			'Carrying too much of the cross-stack implementation solo led to burnout; the project taught me to delegate earlier and invite teammates into shared ownership.'
+			'Synthetic-data overfitting produced 100% metrics on the ANN-only and multimodal fusion experiments; documenting that honestly rather than reporting it as real-world accuracy was critical to scientific integrity.',
+			'Apache JMeter load testing on the Mycologist workflow exposed CPU Lambda concurrency and latency bottlenecks under simultaneous inference requests.',
+			'Taking on too much cross-stack load solo risked burnout and reinforced the value of clearer team delegation.'
+		],
+		resultsAndLimitations: [
+			'CNN-only InceptionV3 achieved 93.33% overall accuracy and 87.88% macro F1 on the held-out OpenFungi microscopic image test set.',
+			'ANN-only and multimodal fusion reached 100% metrics solely due to synthetic-data overfitting and do not represent real-world accuracy.',
+			'Team-level ISO/IEC 25010 and SUS evaluations were conducted on a 4-point Likert scale.',
+			'CPU-only Lambda deployment exhibits concurrency and latency limits under sustained parallel Mycologist inference load.'
+		],
+		visuals: [
+			{
+				src: '/images/projects/moldify/gradcam-aspergillus-fusarium.webp',
+				alt: 'Original microscopic mold samples paired with Grad-CAM attention heatmaps for Aspergillus section Nigri and Fusarium spp',
+				caption:
+					'Grad-CAM explainability overlays highlighting model focus regions on microscopic Aspergillus section Nigri and Fusarium spp samples.',
+				layout: 'wide'
+			},
+			{
+				src: '/images/projects/moldify/gradcam-alternaria-flavi.webp',
+				alt: 'Original microscopic mold samples paired with Grad-CAM attention heatmaps for Alternaria spp and Aspergillus section Flavi',
+				caption:
+					'Additional held-out microscopic comparisons with Grad-CAM heatmaps for Alternaria spp and Aspergillus section Flavi.',
+				layout: 'wide'
+			},
+			{
+				src: '/images/projects/moldify/mycologist-dashboard.webp',
+				alt: 'Moldify Mycologist web dashboard displaying mold genus count, case status breakdown, and monthly case trend chart',
+				caption:
+					'Mycologist web dashboard summarizing tracked genera, case status distribution, and monthly investigation activity.',
+				layout: 'wide'
+			},
+			{
+				src: '/images/projects/moldify/mold-scanner.webp',
+				alt: 'Moldify mobile Mold Scanner screen with sample capture instructions and camera trigger',
+				caption:
+					'Mobile-only Mold Scanner entry screen guiding standardized single-species microscopic sample capture.',
+				layout: 'portrait'
+			},
+			{
+				src: '/images/projects/moldify/input-characteristics.webp',
+				alt: 'Moldify mobile Input Characteristics form collecting conidiophore spore type, shape, color, and surface metadata',
+				caption:
+					'Structured Input Characteristics workflow capturing spore and conidiophore metadata alongside sample imagery.',
+				layout: 'portrait'
+			}
 		],
 		statusBreakdown: {
 			implemented: [
-				'Express/Firebase Functions API, Flask + PyTorch inference endpoint, AWS Lambda integration, Next.js web client, and Flutter mobile app.',
-				'Redis, SWR, and Dio caching plus GitHub Actions CI/CD pipelines.'
+				'Deployed Flutter Android apps, Next.js web portal on Vercel, Node.js/Express/TypeScript API on Firebase Functions, and CPU-only Flask ML inference service on AWS Lambda (ECR, S3, API Gateway, CloudFront).',
+				'InceptionV3 microscopic image classification, Grad-CAM visualizations, 85% human-in-the-loop confidence threshold, and manual administrator photo validation.'
 			],
 			historical: [
-				'Thesis validation reported a 91.7% evaluation result on a limited dataset of 571 labeled microscopic images across 6 genus categories (not validated on large-scale field imagery).'
-			],
-			planned: [
-				'Broader multi-environment field dataset collection would be required before any production agricultural rollout.'
+				'Completed and deployed as a BSCS thesis in April 2026; early conceptual GPU EC2/VPC diagrams were not used in the implemented deployment.'
 			]
 		}
 	},
 	{
 		slug: 'deck',
-		title: 'Deck',
-		tagline: 'AI-assisted flashcard and student task management ecosystem',
+		title: 'Deck — Study Smarter, Plan Better',
+		tagline: 'Dual-platform study, flashcard, and task management system for medical students',
 		startPeriod: '2024-08-01',
-		endPeriod: '2025-08-01',
-		statusLabel: 'Completed · Academic Build',
-		role: 'Lead Developer',
-		platform: 'Web · Mobile · API',
+		endPeriod: '2025-05-01',
+		statusLabel: 'Completed · May 2025',
+		role: 'Project Manager, Frontend & Backend Programmer',
+		platform: 'Android · Admin Web',
 		featured: false,
+		hasCaseStudy: true,
 		diagramType: 'deck',
-		tags: ['Express', 'TypeScript', 'CodeIgniter', 'Flutter', 'Dart', 'Firebase', 'PHP'],
+		tags: ['Flutter', 'Dart', 'CodeIgniter', 'Tailwind CSS', 'Firebase', 'Gemini AI API'],
 		githubUrl: 'https://github.com/majiinB/Deck-V2',
-		sortYear: 2024,
+		sortYear: 2025,
 		sortRank: 2,
 		summary:
-			'AI-assisted flashcard generation, task tracking, admin moderation, and multi-platform study workflows across Express, CodeIgniter, and Flutter.',
+			'Dual-platform academic study and task-management system for University of Makati medical students, combining a Flutter Android app with a CodeIgniter admin portal and Gemini AI-assisted content generation.',
 		whyBuilt:
-			'Created as a collaborative academic system when existing student flashcard tools lacked integrated task planning and AI-assisted deck generation.',
+			'Built to help medical students manage tasks, flashcards, and quiz sessions in one workflow while giving moderators an administrative web portal.',
 		definingFeatures: [
-			'Express REST API with JWT authentication, session management, and task/deck endpoints.',
-			'CodeIgniter web frontend and moderation dashboard for user and deck administration.',
-			'Flutter mobile client supporting mobile study workflows.'
+			'Flutter Android app supporting task management, flashcards, study/quiz modes (Fisher-Yates Shuffle), KNN deck recommendations/search ranking, and Gemini AI content generation.',
+			'CodeIgniter and Tailwind CSS admin/moderator portal connected to backend services through a dedicated proxy and integration layer.',
+			'Firebase Authentication, Realtime Database, Cloud Storage, and Cloud Messaging across three QA iteration batches.'
 		],
 		overview:
-			'Deck brings together study planning and flashcard review in one system spanning a PHP CodeIgniter web portal, a Flutter mobile client, and a shared TypeScript/Express REST backend.',
+			'Deck — Study Smarter, Plan Better is a completed dual-platform academic system built for University of Makati medical students. It pairs a Flutter Android application for daily task planning, flashcards, quiz sessions, and AI-assisted deck generation with a CodeIgniter web portal for administrative and moderation workflows.',
 		originStory:
-			'Although initiated as an academic project, Deck became my first real testing ground for leading an engineering team across three distinct stacks (Express, PHP/CodeIgniter, and Flutter).',
+			'Built as a team academic software project where I served as project manager and contributed across backend architecture, admin web proxy integration, and core mobile task and account workflows.',
 		problemIdentification:
-			'Students frequently split deadlines in one app and flashcards in another, while manual deck creation slows down study preparation.',
+			'Medical students manage heavy memorization alongside tight academic schedules, often splitting deadlines and flashcards across disconnected apps without structured moderation or search ranking.',
+		contributions: {
+			independent: [
+				'Implemented the main backend services.',
+				'Built the proxy and integration layer connecting the backend to the CodeIgniter admin web frontend.'
+			],
+			collaborative: [
+				'Co-implemented the CodeIgniter admin web portal and Flutter Android application—specifically mobile task management, account functionality, and profile/account settings.',
+				'Shared backend responsibilities with another member of the team and frontend responsibilities across the development team.',
+				'Handled project management: planning, milestone tracking, schedule coordination, task monitoring, and team coordination.'
+			]
+		},
 		productEvolution:
-			'Evolved from initial API scaffolding into Deck V2 with unified JWT auth, an administrative moderation portal, and mobile client synchronization.',
+			'Iterated across three formal QA batches addressing calendar synchronization, stale notifications, authentication edge cases, restart routing, and AI prompt validation prior to academic completion in May 2025.',
 		decisionsAndTradeoffs: [
 			{
-				title: 'Shared Express REST API decoupling CodeIgniter web and Flutter mobile',
+				title: 'Dedicated proxy and integration layer between backend and CodeIgniter admin portal',
 				context:
-					'The team needed both a web portal with moderation tools and a native-feeling mobile app without duplicating business logic.',
+					'The Flutter mobile app and PHP CodeIgniter web portal needed consistent access to shared backend logic and Firebase services without duplicating business rules.',
 				decision:
-					'Centralize authentication, task workflows, and AI flashcard endpoints in a dedicated Express API consumed by both clients.',
+					'Centralize core logic in the main backend and expose a clean proxy/integration layer for the CodeIgniter admin frontend.',
 				tradeoff:
-					'Required maintaining clear API contracts across TypeScript, PHP, and Dart teams, which strengthened interface discipline.'
+					'Added an integration layer to maintain across Dart and PHP codebases, keeping authentication and moderation behavior aligned.'
+			},
+			{
+				title: 'Deterministic shuffling and lightweight KNN ranking alongside Gemini AI generation',
+				context:
+					'Study sessions required fair card randomization and relevant deck discovery without heavy recommendation infrastructure.',
+				decision:
+					'Used Fisher-Yates Shuffle for study/quiz randomization, K-Nearest Neighbors for deck recommendations and search ranking, and the Gemini AI API with prompt validation for content generation.',
+				tradeoff:
+					'Simple, explainable study mechanics paired with guarded AI generation rather than opaque black-box ranking.'
 			}
 		],
 		architectureHighlights: [
-			'Express + TypeScript backend enforcing JWT auth and session validation.',
-			'CodeIgniter admin and user web interface paired with Firebase-backed services.',
-			'Flutter + Dart mobile study client.'
+			'Flutter/Dart Android client and CodeIgniter + Tailwind CSS admin web application.',
+			'Firebase Authentication, Realtime Database, Cloud Storage, and Cloud Messaging (FCM) paired with main backend and web proxy layer.',
+			'Gemini AI API content generation, Fisher-Yates Shuffle for quiz randomization, and K-Nearest Neighbors for deck recommendations and search ranking.'
 		],
 		developmentProcess:
-			'Team-based academic sprint workflow with coordinated API contracts between backend, web, and mobile contributors.',
+			'Coordinated multi-developer sprints across backend, mobile, and web teammates through three structured QA batches and formal ISO/IEC 25010 user acceptance testing.',
 		challengesAndLessons: [
-			'Leading a multi-stack student team taught me that proactive delegation and unblocking teammates early matter more than writing every endpoint myself.'
+			'Three QA batches exposed real-world mobile edge cases—including calendar sync drift, stale push notifications, authentication edge cases, restart routing, and AI prompt validation.',
+			'Managing schedules and coordinating shared backend/frontend ownership taught me how to unblock teammates early rather than attempting to own every component alone.'
+		],
+		resultsAndLimitations: [
+			'Documented team-level ISO/IEC 25010 UAT score of 3.66/4.00 (Acceptable) across 10 respondents and 27 evaluation items.',
+			'Three QA batches resolved key calendar synchronization, stale notification, authentication, restart-routing, and AI prompt-validation defects.',
+			'Academic scope: built and evaluated for a student cohort without ongoing production operation.'
+		],
+		visuals: [
+			{
+				src: '/images/projects/deck/task-manager-calendar.webp',
+				alt: 'Deck Android task folder screen showing monthly calendar view and pending task deadline card',
+				caption:
+					'Mobile task manager calendar view tracking pending, in-progress, and completed academic deadlines.',
+				layout: 'portrait'
+			},
+			{
+				src: '/images/projects/deck/deck-library.webp',
+				alt: 'Deck Android library screen with recent quiz review score, search bar, and flashcard deck cards',
+				caption:
+					'Deck Library combining recent quiz progress, search, and organized flashcard collections.',
+				layout: 'portrait'
+			},
+			{
+				src: '/images/projects/deck/quiz-mode.webp',
+				alt: 'Deck Android Quiz Mode screen showing a multiple-choice Boolean algebra question with four answer options',
+				caption:
+					'Quiz Mode using Fisher-Yates randomization for study questions and multiple-choice recall.',
+				layout: 'portrait'
+			},
+			{
+				src: '/images/projects/deck/moderator-dashboard.webp',
+				alt: 'Deck web moderator dashboard showing total users, published decks, feedback submissions, pending reports, and top saved decks',
+				caption:
+					'CodeIgniter moderator dashboard connected to backend services through the dedicated proxy layer.',
+				layout: 'wide'
+			},
+			{
+				src: '/images/projects/deck/publishing-requests.webp',
+				alt: 'Deck moderator publishing requests screen listing approved and rejected flashcard decks with monthly publication metrics',
+				caption: 'Publishing queue tracking deck approval statuses and monthly publication volume.',
+				layout: 'wide'
+			},
+			{
+				src: '/images/projects/deck/publishing-request-review.webp',
+				alt: 'Deck publishing request detail view showing approval status and AI-assisted flagging reasons panel',
+				caption:
+					'Individual publishing request review with automated content-flagging notes for moderators.',
+				layout: 'wide'
+			}
 		],
 		statusBreakdown: {
 			implemented: [
-				'Express REST API with JWT authentication, task management, and flashcard endpoints.',
-				'CodeIgniter web portal with admin moderation dashboard and Flutter mobile study client.'
+				'Flutter Android app (task management, flashcards, study/quiz modes, progress tracking, Gemini AI-assisted generation, Fisher-Yates Shuffle, KNN recommendations).',
+				'Main backend, CodeIgniter + Tailwind CSS admin/moderator portal, backend-to-web proxy layer, and Firebase Auth/RTDB/Storage/FCM integration.'
 			],
-			historical: ['Academic course release completed in August 2025.']
+			historical: ['Completed as an academic team project in May 2025.']
 		}
 	},
 	{
 		slug: 'through-the-woods',
-		title: 'Through The Woods',
-		tagline: '2D narrative adventure-puzzle game built in Unity around core state systems',
-		startPeriod: '2024-01-01',
-		endPeriod: '2024-05-01',
-		statusLabel: 'Completed · Academic Build',
-		role: 'Lead Developer',
-		platform: 'Mobile · Unity',
+		title: 'Through the Woods',
+		tagline: '2D pixelated narrative puzzle-platformer for Android built in Unity 2D and C#',
+		startPeriod: '2024-08-01',
+		endPeriod: '2024-12-01',
+		statusLabel: 'Completed · Dec 2024',
+		role: 'Project Leader & Programmer',
+		platform: 'Android · Unity 2D',
 		featured: false,
+		hasCaseStudy: true,
 		diagramType: 'woods',
-		tags: ['Unity', 'C#', 'Game Systems'],
+		tags: ['Unity 2D', 'C#', 'Android'],
 		githubUrl: 'https://github.com/Shinitaii/through-the-woods',
 		sortYear: 2024,
 		sortRank: 1,
 		summary:
-			'A 2D adventure-puzzle game engineered around reusable C# game systems for audio, dialogue, save/load persistence, and level-state management.',
+			'A 2D pixelated narrative puzzle-platformer for Android inspired by Hansel and Gretel, where I led team coordination and implemented gameplay systems, Unity UI/HUD behavior, and stage integration.',
 		whyBuilt:
-			'Fulfilled a longtime goal of shipping a playable game while focusing on clean underlying state systems and delegating art and level design to teammates.',
+			'Built as an academic team game project combining C# gameplay and UI programming with structured schedule coordination.',
 		definingFeatures: [
-			'Five cohesive C# core systems: audio, menu navigation, save/load persistence, cutscene/dialogue flow, and inventory state.',
-			'Puzzle and item-collection progression across forest levels.',
-			'Clear boundary between engine architecture and team art/level contributions.'
+			'Gameplay scripts, system logic, and later refinements to core player mechanics in Unity 2D and C#.',
+			'Unity UI functionality, HUD behavior, animation configuration, stage tile sprite setup, and sound library integration.',
+			'Project leadership across scheduling, task monitoring, and cross-discipline team alignment.'
 		],
 		overview:
-			'Through The Woods is a 2D story-driven puzzle game about siblings navigating an enchanted forest, built in Unity and C#.',
+			'Through the Woods is a 2D pixelated narrative puzzle-platformer for Android inspired by Hansel and Gretel, built in Unity 2D and C# as a collaborative academic project.',
 		originStory:
-			'Although built for a university project, the theme of holding onto family made it deeply personal—and gave me an opportunity to focus on systems engineering inside a real-time game loop.',
+			'As project leader and co-programmer alongside another member of the team, I coordinated milestones and implemented gameplay systems, UI/HUD logic, and asset integration while teammates owned art, UI/UX design, level design, research, and testing.',
 		problemIdentification:
-			'Student Unity projects often break down when scene transitions, audio cues, dialogues, and puzzle states mutate global objects unpredictably.',
+			'Keeping a student Unity game buildable across separate programming, art, UI/UX, and level-design contributors required clear system boundaries, consistent UI/HUD wiring, and steady task coordination.',
+		contributions: {
+			independent: [
+				'Project scheduling, task monitoring, team coordination, and goal alignment.',
+				'Implemented gameplay scripts and systems outside the initial player movement, jumping, sliding, and coin-collision scripts, and refined the existing player mechanics later.',
+				'Implemented Unity UI functionality and HUD behavior; configured animations, selected and configured stage tile sprites, and selected sound libraries.'
+			],
+			collaborative: ['Co-programmed the Unity C# codebase alongside another member of the team.'],
+			teamHandled: [
+				'Initial player movement, jumping, sliding, and coin-collision scripts.',
+				'Visual UI/UX design, level stage design, art assets, research, and formal test execution.'
+			]
+		},
 		productEvolution:
-			'Structured early around centralized system managers so teammates could build scenes, sprites, and narrative beats without breaking persistence or cutscene timing.',
+			'Progressed from initial movement prototypes into a complete playable Android build with integrated HUD controls, animations, tile-mapped stages, and audio cues.',
 		decisionsAndTradeoffs: [
 			{
-				title: 'Centralized C# system managers for team parallelization',
+				title: 'Separating UI/HUD wiring and gameplay systems from level and visual design',
 				context:
-					'Multiple contributors needed to author levels and cutscenes simultaneously without causing merge conflicts in core logic.',
+					'Programmers, artists, and designers worked in parallel under a single semester deadline.',
 				decision:
-					'Isolate audio, save/load, menu navigation, and dialogue state behind reusable manager interfaces.',
+					'Keep gameplay scripts, HUD behavior, and animation/audio configuration cleanly separated from level layout and visual design ownership.',
 				tradeoff:
-					'Small upfront engineering overhead that kept level integration predictable across the semester.'
+					'Required active coordination across disciplines, preventing integration bottlenecks near submission.'
 			}
 		],
 		architectureHighlights: [
-			'Five modular Unity C# game systems: audio, menu navigation, save/load persistence, and cutscene/dialogue sequencing.',
-			'Level progression and item collection mechanics decoupled from level scenes via explicit state management.'
+			'Unity 2D and C# gameplay systems, UI/HUD behavior scripts, and refined player mechanics for Android.',
+			'Configured character animations, stage tile sprites, and sound libraries integrated across game stages.'
 		],
 		developmentProcess:
-			'Iterative Unity milestones pairing systems programming with art and level-design collaboration.',
+			'Semester-long team production coordinated through milestone scheduling, task tracking, and team-executed functional, GUI, non-functional, and usability testing.',
 		challengesAndLessons: [
-			'Trusting teammates with creative ownership while keeping core engine state clean made shipping on schedule possible.'
+			'Leading a mixed-discipline student team taught me to scope my programming ownership clearly and rely on teammates for visual and level design.'
+		],
+		resultsAndLimitations: [
+			'Team-level academic evaluation documented 25/25 functional tests, 62/62 GUI tests, 6/6 non-functional benchmarks, and a usability score of 93.75 (team-level results, not individual metrics).'
+		],
+		visuals: [
+			{
+				src: '/images/projects/through-the-woods/main-menu.webp',
+				alt: 'Through the Woods pixelated main menu screen with New Game, Load Game, Settings, and Exit buttons',
+				caption:
+					'Title screen and Unity UI menu navigation supporting new sessions, save loading, and audio settings.',
+				layout: 'wide'
+			},
+			{
+				src: '/images/projects/through-the-woods/load-game-saves.webp',
+				alt: 'Through the Woods Load Game screen listing timestamped save slots with stage names and delete controls',
+				caption:
+					'Save/load slot management displaying stage checkpoints, timestamps, and slot deletion controls.',
+				layout: 'wide'
+			},
+			{
+				src: '/images/projects/through-the-woods/cave-environment-hud.webp',
+				alt: 'Through the Woods cave level gameplay showing character sprite, health and stamina HUD, touch controls, and environmental props',
+				caption:
+					'Cave stage showcasing the HUD (health, stamina, collectible count), touch controls, and configured tile/prop sprites.',
+				layout: 'wide'
+			},
+			{
+				src: '/images/projects/through-the-woods/autumn-forest-hud.webp',
+				alt: 'Through the Woods autumn forest stage with character beside an interactive double-jump tutorial sign and collectible item',
+				caption:
+					'Autumn forest stage demonstrating interactive tutorial prompts, collectible tracking, and refined jump mechanics.',
+				layout: 'wide'
+			},
+			{
+				src: '/images/projects/through-the-woods/forest-log-puzzle.webp',
+				alt: 'Through the Woods green forest stage showing the character pushing a fallen log toward a water gap',
+				caption:
+					'Forest puzzle interaction using pushable environmental objects to traverse terrain hazards.',
+				layout: 'wide'
+			},
+			{
+				src: '/images/projects/through-the-woods/cave-push-mechanic.webp',
+				alt: 'Through the Woods cave puzzle scene showing an object-pushing prompt next to a movable stone block',
+				caption:
+					'Contextual interaction prompt and block-pushing puzzle mechanic inside the cave environment.',
+				layout: 'wide'
+			}
 		],
 		statusBreakdown: {
 			implemented: [
-				'Five core Unity C# game systems (audio, menu navigation, save/load, cutscene/dialogue, and item/level state).'
+				'Playable Unity 2D Android puzzle-platformer with gameplay systems, UI/HUD functionality, refined player mechanics, animations, stage tiles, and sound integration.'
 			],
-			historical: ['Academic release completed in May 2024.']
+			historical: ['Completed as an academic team project in December 2024.']
 		}
 	},
 	{
@@ -529,6 +785,7 @@ const rawProjects: Project[] = [
 		platform: 'Mobile',
 		featured: false,
 		visible: false,
+		hasCaseStudy: false,
 		diagramType: 'listajuan',
 		tags: ['Svelte', 'Firebase', 'Firestore', 'Capacitor'],
 		githubUrl: 'https://github.com/Shinitaii/listajuan',
