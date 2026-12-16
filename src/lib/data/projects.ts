@@ -45,6 +45,7 @@ export type Project = {
 	featured: boolean;
 	visible?: boolean;
 	hasCaseStudy?: boolean;
+	noindex?: boolean;
 	diagramType: ProjectDiagramType;
 	tags: string[];
 	liveUrl?: string;
@@ -214,6 +215,7 @@ const rawProjects: Project[] = [
 		platform: 'Web · Cloudflare Pages',
 		featured: true,
 		hasCaseStudy: true,
+		noindex: true,
 		diagramType: 'farmrpg',
 		tags: ['SvelteKit 5', 'TypeScript', 'Tailwind CSS', 'Cloudflare Pages', 'Vitest', 'Playwright'],
 		liveUrl: 'https://farm-rpg-quest-tracker.pages.dev',
@@ -229,7 +231,7 @@ const rawProjects: Project[] = [
 			'Edge-cached static JSON catalogs on Cloudflare Pages, offline-first localStorage persistence with JSON backups, unmatched-quest import diagnostics, and 250-char trade list export.'
 		],
 		overview:
-			'FarmRPG Quest Tracker is an unofficial, free, non-commercial web application built for players of the browser game FarmRPG and listed on the game’s Community Guides wiki. Across 603 questlines, 2,610 quests, 1,589 items, and 328 crafting recipes, players import their in-game data once, queue questlines in priority order, and inspect exact resource wall points, recursive crafting chains, drop sources, and optimization suggestions.',
+			'FarmRPG Quest Tracker is an independently developed, unofficial, free, non-commercial web application built for the FarmRPG player community. The project is independently maintained and listed on the game’s Community Guides wiki. It is not affiliated with, endorsed by, or maintained by the FarmRPG development team. Across 603 questlines, 2,610 quests, 1,589 items, and 328 crafting recipes, players import their in-game data once, queue questlines in priority order, and inspect exact resource wall points, recursive crafting chains, drop sources, and optimization suggestions.',
 		originStory:
 			'While progressing through long multi-stage questlines alongside competing requests, single-chain spreadsheets kept breaking down: materials consumed by an earlier quest quietly starved later ones, and nested crafting chains had to be reconciled by hand. I built the tracker I wanted to use and released it openly for the player community.',
 		problemIdentification:
@@ -245,11 +247,11 @@ const rawProjects: Project[] = [
 			'Launched as a paste parser and sequential wall-point detector, the tracker expanded across 31 releases into a unified planning workspace. Major milestones included adopting edge-cached static JSON catalogs, adding transitive upstream prerequisite tracking, Resource Saver perk calculations, a branch-and-bound Craftworks optimizer, Mining Floors tracking, acronym-ranked search, .txt/.log file imports for mobile clipboard limits, and an in-app changelog and development blog.',
 		decisionsAndTradeoffs: [
 			{
-				title: 'Static edge-cached JSON catalogs as the local source of truth',
+				title: 'Static edge-cached JSON catalogs as the runtime data source',
 				context:
 					'Relying on external runtime data fetching adds latency, availability risk, and unnecessary coupling.',
 				decision:
-					'Maintain local source-of-truth JSON catalogs (questlines, items, recipes, sources) updated incrementally via paste-parser CLI scripts and served as edge-cached static files on Cloudflare Pages.',
+					'Maintain locally curated JSON catalogs as the application’s runtime data source (questlines, items, recipes, sources), updated incrementally via paste-parser CLI scripts and served as edge-cached static files on Cloudflare Pages.',
 				tradeoff:
 					'Keeps initial JS bundles small and eliminates runtime external dependencies, at the cost of manual incremental catalog updates when new in-game quests release.'
 			},
