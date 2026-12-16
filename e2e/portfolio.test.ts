@@ -98,6 +98,53 @@ test.describe('Portfolio redesign end-to-end verification', () => {
 		expect(daymarkResponse?.status()).toBe(404);
 	});
 
+	test('navigates from About section to ORTADEL experience case study and enforces 404 on unknown slugs', async ({
+		page
+	}) => {
+		await page.goto('/');
+
+		const aboutSection = page.locator('#about');
+		await expect(aboutSection).toContainText('ORTADEL Technologies Corporation');
+		await expect(aboutSection).not.toContainText('three concurrent clients');
+
+		await aboutSection.locator('a[href="/experience/ortadel-technologies"]').first().click();
+		await expect(page).toHaveURL(/\/experience\/ortadel-technologies$/);
+		await expect(page.locator('h1')).toHaveText('ORTADEL Technologies Corporation');
+
+		// Primary nav highlights About on /experience/*
+		await expect(
+			page.locator('header nav[aria-label="Primary"] a[href="/#about"]')
+		).toHaveAttribute('aria-current', 'location');
+
+		// Sanitized hero SVG diagram is rendered with accessible label
+		await expect(page.locator('main svg[role="img"]')).toBeVisible();
+
+		// All eight case-study sections exist
+		for (const id of [
+			'overview',
+			'context',
+			'role',
+			'architecture',
+			'contributions',
+			'collaboration',
+			'lessons',
+			'evidence'
+		]) {
+			await expect(page.locator(`#${id}`)).toBeVisible();
+		}
+
+		// Mobile viewport has zero horizontal overflow on experience case study
+		await page.setViewportSize({ width: 375, height: 812 });
+		const overflow = await page.evaluate(
+			() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+		);
+		expect(overflow).toBeLessThanOrEqual(0);
+
+		// Unknown experience slug returns 404
+		const missingResponse = await page.goto('/experience/nonexistent-company');
+		expect(missingResponse?.status()).toBe(404);
+	});
+
 	test('mobile viewport has zero horizontal overflow and accessible mobile menu', async ({
 		page
 	}) => {
