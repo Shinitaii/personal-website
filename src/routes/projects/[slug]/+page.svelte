@@ -67,7 +67,7 @@
 <svelte:head>
 	<title>{pageTitle}</title>
 	<meta name="description" content={project.summary} />
-	<meta name="robots" content="index,follow" />
+	<meta name="robots" content={project.noindex ? 'noindex, nofollow' : 'index,follow'} />
 	<meta property="og:title" content={pageTitle} />
 	<meta property="og:description" content={project.summary} />
 	<meta property="og:type" content="article" />
@@ -91,13 +91,47 @@
 		class="border-b border-[var(--color-hairline-light)] bg-[var(--color-paper)] py-12 text-[var(--color-ink)] sm:py-16"
 	>
 		<div class="mx-auto max-w-6xl px-5 sm:px-8">
-			<a
-				href="/#projects"
-				class="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)]"
+			<div
+				class="flex flex-col justify-between gap-3 border-b border-[var(--color-hairline-light)] pb-4 sm:flex-row sm:items-center"
 			>
-				<Icon icon="lucide:arrow-left" width="16" aria-hidden="true" />
-				<span>Back to selected work</span>
-			</a>
+				<a
+					href="/#projects"
+					class="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)]"
+				>
+					<Icon icon="lucide:arrow-left" width="16" aria-hidden="true" />
+					<span>Back to selected work</span>
+				</a>
+
+				<nav aria-label="Project navigation" class="flex flex-wrap items-center gap-5">
+					{#if previousProject}
+						<a
+							href={`/projects/${previousProject.slug}`}
+							class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)]"
+						>
+							<Icon icon="lucide:chevron-left" width="16" aria-hidden="true" />
+							<span>
+								<span class="sr-only">Previous project: </span>
+								{previousProject.title}
+							</span>
+						</a>
+					{/if}
+					{#if previousProject && nextProject}
+						<span aria-hidden="true" class="text-[var(--color-hairline-light)]">|</span>
+					{/if}
+					{#if nextProject}
+						<a
+							href={`/projects/${nextProject.slug}`}
+							class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-[var(--color-ink)] transition-colors hover:text-[var(--color-accent-light)]"
+						>
+							<span>
+								<span class="sr-only">Next project: </span>
+								{nextProject.title}
+							</span>
+							<Icon icon="lucide:chevron-right" width="16" aria-hidden="true" />
+						</a>
+					{/if}
+				</nav>
+			</div>
 
 			<div class="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
 				<div class="lg:col-span-7">
@@ -693,47 +727,16 @@
 					</div>
 				</section>
 
-				<!-- Next / Previous Project Navigation -->
-				<nav
-					aria-label="Project navigation"
-					class="flex flex-col justify-between gap-4 border-t border-[var(--color-hairline-light)] pt-8 sm:flex-row sm:items-center"
-				>
-					<div>
-						{#if previousProject}
-							<a
-								href={`/projects/${previousProject.slug}`}
-								class="inline-flex min-h-[44px] flex-col justify-center text-left transition-opacity hover:opacity-75"
-							>
-								<span
-									class="text-xs font-medium tracking-wider text-[var(--color-ink-subtle)] uppercase"
-								>
-									← Previous Case Study
-								</span>
-								<span class="font-display text-lg font-bold text-[var(--color-ink)]">
-									{previousProject.title}
-								</span>
-							</a>
-						{/if}
-					</div>
-
-					<div class="sm:text-right">
-						{#if nextProject}
-							<a
-								href={`/projects/${nextProject.slug}`}
-								class="inline-flex min-h-[44px] flex-col justify-center transition-opacity hover:opacity-75"
-							>
-								<span
-									class="text-xs font-medium tracking-wider text-[var(--color-ink-subtle)] uppercase"
-								>
-									Next Case Study →
-								</span>
-								<span class="font-display text-lg font-bold text-[var(--color-ink)]">
-									{nextProject.title}
-								</span>
-							</a>
-						{/if}
-					</div>
-				</nav>
+				<!-- Return to Selected Work -->
+				<div class="border-t border-[var(--color-hairline-light)] pt-8">
+					<a
+						href="/#projects"
+						class="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[var(--color-ink)] transition-colors hover:text-[var(--color-accent-light)]"
+					>
+						<Icon icon="lucide:arrow-left" width="16" aria-hidden="true" />
+						<span>Back to selected work</span>
+					</a>
+				</div>
 			</article>
 		</div>
 	</div>
