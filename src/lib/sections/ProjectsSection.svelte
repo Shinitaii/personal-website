@@ -1,22 +1,32 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte';
 	import ProjectDiagram from '$lib/components/ProjectDiagram.svelte';
-	import { getFeaturedProjects, getSecondaryProjects } from '$lib/data/projects';
+	import { getFeaturedProjects, getSecondaryProjects, type Project } from '$lib/data/projects';
 	import { formatPeriod } from '$lib/utils/period';
 	import { reveal } from '$lib/actions/reveal';
+	import { parallax } from '$lib/actions/parallax';
 
 	const featuredProjects = getFeaturedProjects();
 	const secondaryProjects = getSecondaryProjects();
+
+	function getPrimaryVisual(project: Project) {
+		return project.visuals?.find((visual) => visual.layout !== 'portrait') ?? project.visuals?.[0];
+	}
+
+	function formatIndex(index: number): string {
+		return String(index + 1).padStart(2, '0');
+	}
 </script>
 
 <section
 	id="projects"
 	aria-labelledby="projects-heading"
-	class="bg-[var(--color-band-projects)] py-20 text-[var(--color-dark-ink)] sm:py-28"
+	class="relative overflow-x-clip bg-[var(--color-band-projects)] py-20 text-[var(--color-dark-ink)] sm:py-28"
 >
 	<div class="mx-auto max-w-6xl px-5 sm:px-8">
+		<!-- Section Header -->
 		<div
-			class="mb-12 flex flex-col justify-between gap-4 border-b border-[var(--color-hairline-dark)] pb-8 sm:mb-16 lg:flex-row lg:items-end"
+			class="mb-14 flex flex-col justify-between gap-4 border-b border-[var(--color-hairline-dark)] pb-8 sm:mb-20 lg:flex-row lg:items-end"
 			use:reveal
 		>
 			<div>
@@ -27,7 +37,7 @@
 				</p>
 				<h2
 					id="projects-heading"
-					class="font-display text-3xl leading-[1.1] font-bold tracking-[-0.02em] sm:text-4xl lg:text-5xl"
+					class="font-display text-3xl leading-[1.08] font-bold tracking-[-0.025em] sm:text-4xl lg:text-5xl"
 				>
 					Products built around
 					<span class="font-editorial font-normal text-[var(--color-accent-dark)] italic">
@@ -41,32 +51,41 @@
 			</p>
 		</div>
 
-		<!-- Featured Case Studies -->
-		<div class="grid gap-8 lg:gap-10">
+		<!-- Slice 2: Large Alternating Project Spotlights (no conventional cards) -->
+		<div class="divide-y divide-[var(--color-hairline-dark)]/70">
 			{#each featuredProjects as project, index (project.slug)}
-				<article
-					use:reveal={{ delay: index * 80 }}
-					class="group rounded-2xl border border-[var(--color-hairline-dark)] bg-[var(--color-band-projects-card)] p-6 transition-colors duration-300 hover:border-[#536c93] sm:p-8 lg:p-10"
-				>
-					<div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-						<div class="space-y-5 lg:col-span-7">
+				{@const visual = getPrimaryVisual(project)}
+				{@const reversed = index % 2 === 1}
+				<article class="group relative py-16 first:pt-2 last:pb-10 sm:py-24 lg:py-28">
+					<div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+						<!-- Narrative Column -->
+						<div
+							use:reveal={{ delay: 40 }}
+							class={`relative z-10 space-y-5 lg:col-span-5 ${
+								reversed ? 'lg:order-2' : 'lg:order-1'
+							}`}
+						>
 							<div class="flex flex-wrap items-center gap-3 text-xs">
 								<span
-									class="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-accent-dark)]/40 bg-[#182436] px-3 py-1 font-medium text-[var(--color-accent-dark)]"
+									class="font-display text-xs font-semibold tracking-[0.18em] text-[var(--color-accent-dark)]"
 								>
-									<Icon icon="lucide:activity" width="13" aria-hidden="true" />
+									{formatIndex(index)}
+								</span>
+								<span aria-hidden="true" class="text-[var(--color-dark-subtle)]">/</span>
+								<span
+									class="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-accent-dark)]/35 bg-[#141d2c]/80 px-3 py-1 font-medium text-[var(--color-accent-dark)]"
+								>
+									<Icon icon="lucide:activity" width="12" aria-hidden="true" />
 									<span>{project.statusLabel}</span>
 								</span>
 								<span class="text-[var(--color-dark-muted)]">
 									{formatPeriod(project.startPeriod, project.endPeriod)}
 								</span>
-								<span aria-hidden="true" class="text-[var(--color-dark-subtle)]">·</span>
-								<span class="text-[var(--color-dark-muted)]">{project.platform}</span>
 							</div>
 
 							<div>
 								<h3
-									class="font-display text-2xl font-bold tracking-tight text-[var(--color-dark-ink)] sm:text-3xl"
+									class="font-display text-3xl leading-[1.08] font-bold tracking-[-0.02em] text-[var(--color-dark-ink)] sm:text-4xl"
 								>
 									{#if project.hasCaseStudy === true}
 										<a
@@ -80,14 +99,14 @@
 									{/if}
 								</h3>
 								<p
-									class="mt-2 text-base leading-relaxed text-[var(--color-dark-ink)]/90 sm:text-lg"
+									class="mt-3 text-base leading-relaxed text-[var(--color-dark-ink)]/90 sm:text-lg"
 								>
 									{project.summary}
 								</p>
 							</div>
 
 							<p
-								class="border-l-2 border-[var(--color-accent-dark)]/60 pl-4 text-sm leading-relaxed text-[var(--color-dark-muted)]"
+								class="border-l-2 border-[var(--color-accent-dark)]/55 pl-4 text-sm leading-relaxed text-[var(--color-dark-muted)]"
 							>
 								<span class="font-semibold text-[var(--color-dark-ink)]">Why it exists:</span>
 								{project.whyBuilt}
@@ -106,6 +125,16 @@
 									</li>
 								{/each}
 							</ul>
+
+							<div class="flex flex-wrap gap-1.5 pt-1">
+								{#each project.tags.slice(0, 6) as tag (tag)}
+									<span
+										class="border-b border-[var(--color-hairline-dark)] px-1.5 py-0.5 text-xs font-medium text-[var(--color-dark-subtle)]"
+									>
+										{tag}
+									</span>
+								{/each}
+							</div>
 
 							<div class="flex flex-wrap items-center gap-3 pt-2">
 								{#if project.hasCaseStudy === true}
@@ -142,82 +171,242 @@
 							</div>
 						</div>
 
-						<div class="space-y-4 lg:col-span-5">
-							<ProjectDiagram type={project.diagramType} title={project.title} theme="dark" />
-							<div class="flex flex-wrap gap-1.5">
-								{#each project.tags.slice(0, 6) as tag (tag)}
-									<span
-										class="rounded-md border border-[var(--color-hairline-dark)] bg-[#18202e] px-2.5 py-1 text-xs font-medium text-[var(--color-dark-muted)]"
+						<!-- Layered Visual Stage (atmospheric blurred backdrop + sharp parallax foreground) -->
+						<div class={`relative lg:col-span-7 ${reversed ? 'lg:order-1' : 'lg:order-2'}`}>
+							{#if visual}
+								<!-- Blurred background atmosphere derived from the project's own preview -->
+								<div
+									aria-hidden="true"
+									use:parallax={{ speed: 0.24, maxOffset: 44 }}
+									class="parallax-layer pointer-events-none absolute -inset-6 -z-0 overflow-hidden rounded-3xl sm:-inset-10"
+								>
+									<img
+										src={visual.src}
+										alt=""
+										loading="lazy"
+										decoding="async"
+										class="h-full w-full scale-125 object-cover opacity-32 blur-[40px] saturate-[1.5]"
+									/>
+									<div
+										class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,var(--color-band-projects)_82%)]"
+									></div>
+								</div>
+
+								<!-- Sharp foreground preview + architecture schematic -->
+								<div
+									use:reveal={{ variant: 'fade-scale', delay: 110 }}
+									class="relative z-10 space-y-4"
+								>
+									<div
+										use:parallax={{ speed: -0.1, maxOffset: 20 }}
+										class="parallax-layer overflow-hidden rounded-xl shadow-[0_24px_60px_-20px_rgba(4,9,18,0.75)] ring-1 ring-white/12"
 									>
-										{tag}
-									</span>
-								{/each}
-							</div>
+										{#if project.hasCaseStudy === true}
+											<a
+												href={`/projects/${project.slug}`}
+												aria-label={`Open ${project.title} case study`}
+												class="block overflow-hidden"
+											>
+												<img
+													src={visual.src}
+													alt={visual.alt}
+													loading="lazy"
+													decoding="async"
+													class="block aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+												/>
+											</a>
+										{:else}
+											<img
+												src={visual.src}
+												alt={visual.alt}
+												loading="lazy"
+												decoding="async"
+												class="block aspect-[16/10] w-full object-cover"
+											/>
+										{/if}
+									</div>
+									<ProjectDiagram type={project.diagramType} title={project.title} theme="dark" />
+								</div>
+							{:else}
+								<!-- Daymark: no screenshot on disk; use verified architecture schematic with subtle depth glow -->
+								<div
+									aria-hidden="true"
+									use:parallax={{ speed: 0.2, maxOffset: 36 }}
+									class="parallax-layer pointer-events-none absolute -inset-6 -z-0 rounded-3xl bg-[radial-gradient(ellipse_at_center,rgba(147,197,253,0.18)_0%,transparent_72%)] blur-2xl sm:-inset-10"
+								></div>
+								<div use:reveal={{ variant: 'fade-scale', delay: 110 }} class="relative z-10">
+									<div
+										use:parallax={{ speed: -0.08, maxOffset: 16 }}
+										class="parallax-layer shadow-[0_24px_60px_-20px_rgba(4,9,18,0.65)]"
+									>
+										<ProjectDiagram type={project.diagramType} title={project.title} theme="dark" />
+									</div>
+								</div>
+							{/if}
 						</div>
 					</div>
 				</article>
 			{/each}
 		</div>
 
-		<!-- Additional Work -->
-		<div class="mt-16 sm:mt-20" use:reveal>
-			<h3
-				class="mb-6 text-xs font-medium tracking-[0.16em] text-[var(--color-dark-muted)] uppercase"
-			>
-				Additional Projects &amp; Academic Systems
-			</h3>
+		<!-- Slice 3: Additional Projects — Smaller Alternating Editorial Entries -->
+		<div class="mt-20 border-t border-[var(--color-hairline-dark)] pt-16 sm:mt-24 sm:pt-20">
 			<div
-				class="divide-y divide-[var(--color-hairline-dark)] border-t border-b border-[var(--color-hairline-dark)]"
+				class="mb-10 flex flex-col justify-between gap-3 sm:mb-14 sm:flex-row sm:items-end"
+				use:reveal
 			>
-				{#each secondaryProjects as project (project.slug)}
-					<article class="grid grid-cols-1 gap-4 py-6 sm:grid-cols-12 sm:items-center sm:gap-6">
-						<div class="sm:col-span-3">
-							<p
-								class="text-xs font-medium tracking-wide text-[var(--color-dark-subtle)] uppercase"
+				<div>
+					<p
+						class="mb-2 text-xs font-medium tracking-[0.16em] text-[var(--color-dark-subtle)] uppercase"
+					>
+						Additional Projects
+					</p>
+					<h3
+						class="font-display text-2xl font-bold tracking-tight text-[var(--color-dark-ink)] sm:text-3xl"
+					>
+						Academic &amp; earlier systems
+					</h3>
+				</div>
+				<p class="max-w-[42ch] text-sm text-[var(--color-dark-muted)]">
+					Smaller-scale entries following the same architecture-first approach.
+				</p>
+			</div>
+
+			<div class="divide-y divide-[var(--color-hairline-dark)]/60">
+				{#each secondaryProjects as project, index (project.slug)}
+					{@const visual = getPrimaryVisual(project)}
+					{@const reversed = index % 2 === 1}
+					<article class="group py-10 first:pt-0 sm:py-12">
+						<div class="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-10">
+							<!-- Compact Narrative -->
+							<div
+								use:reveal={{ delay: 40 }}
+								class={`space-y-3 lg:col-span-7 ${
+									reversed ? 'lg:order-2 lg:text-right' : 'lg:order-1'
+								}`}
 							>
-								{formatPeriod(project.startPeriod, project.endPeriod)}
-							</p>
-							<h4 class="font-display mt-1 text-xl font-bold text-[var(--color-dark-ink)]">
-								{#if project.hasCaseStudy === true}
-									<a
-										href={`/projects/${project.slug}`}
-										class="transition-colors hover:text-[var(--color-accent-dark)]"
+								<div
+									class={`flex flex-wrap items-center gap-2.5 text-xs text-[var(--color-dark-subtle)] ${
+										reversed ? 'lg:justify-end' : ''
+									}`}
+								>
+									<span
+										class="font-display font-semibold tracking-[0.16em] text-[var(--color-accent-dark)]"
 									>
+										{formatIndex(featuredProjects.length + index)}
+									</span>
+									<span aria-hidden="true">·</span>
+									<span class="tracking-wide uppercase">
+										{formatPeriod(project.startPeriod, project.endPeriod)}
+									</span>
+									<span aria-hidden="true">·</span>
+									<span>{project.platform}</span>
+								</div>
+
+								<h4
+									class="font-display text-2xl font-bold tracking-tight text-[var(--color-dark-ink)]"
+								>
+									{#if project.hasCaseStudy === true}
+										<a
+											href={`/projects/${project.slug}`}
+											class="transition-colors hover:text-[var(--color-accent-dark)]"
+										>
+											{project.title}
+										</a>
+									{:else}
 										{project.title}
-									</a>
-								{:else}
-									{project.title}
-								{/if}
-							</h4>
-							<p class="mt-0.5 text-xs text-[var(--color-dark-muted)]">
-								{project.role} · {project.platform}
-							</p>
-						</div>
+									{/if}
+								</h4>
 
-						<p class="text-sm leading-relaxed text-[var(--color-dark-muted)] sm:col-span-6">
-							{project.summary}
-						</p>
+								<p
+									class={`max-w-[56ch] text-sm leading-relaxed text-[var(--color-dark-muted)] sm:text-base ${
+										reversed ? 'lg:ml-auto' : ''
+									}`}
+								>
+									{project.summary}
+								</p>
 
-						<div class="flex flex-wrap items-center gap-4 sm:col-span-3 sm:justify-end">
-							{#if project.hasCaseStudy === true}
-								<a
-									href={`/projects/${project.slug}`}
-									class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[var(--color-accent-dark)] underline decoration-[var(--color-accent-dark)]/40 underline-offset-4 transition-colors hover:decoration-[var(--color-accent-dark)]"
+								<p class="text-xs text-[var(--color-dark-subtle)]">
+									{project.role}
+								</p>
+
+								<div
+									class={`flex flex-wrap items-center gap-4 pt-1 ${
+										reversed ? 'lg:justify-end' : ''
+									}`}
 								>
-									<span>Case study</span>
-									<Icon icon="lucide:arrow-right" width="14" aria-hidden="true" />
-								</a>
-							{/if}
-							{#if project.githubUrl}
-								<a
-									href={project.githubUrl}
-									target="_blank"
-									rel="noopener noreferrer"
-									aria-label={`${project.title} source on GitHub`}
-									class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--color-hairline-dark)] text-[var(--color-dark-muted)] transition-colors hover:border-[var(--color-dark-ink)]/50 hover:text-[var(--color-dark-ink)]"
+									{#if project.hasCaseStudy === true}
+										<a
+											href={`/projects/${project.slug}`}
+											class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[var(--color-accent-dark)] underline decoration-[var(--color-accent-dark)]/40 underline-offset-4 transition-colors hover:decoration-[var(--color-accent-dark)]"
+										>
+											<span>Read case study</span>
+											<Icon icon="lucide:arrow-right" width="14" aria-hidden="true" />
+										</a>
+									{/if}
+									{#if project.githubUrl}
+										<a
+											href={project.githubUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											aria-label={`${project.title} source on GitHub`}
+											class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--color-hairline-dark)] text-[var(--color-dark-muted)] transition-colors hover:border-[var(--color-dark-ink)]/50 hover:text-[var(--color-dark-ink)]"
+										>
+											<Icon icon="mdi:github" width="17" aria-hidden="true" />
+										</a>
+									{/if}
+								</div>
+							</div>
+
+							<!-- Compact Preview + Architecture Diagram -->
+							{#if visual}
+								<div
+									use:reveal={{ variant: 'fade-scale', delay: 90 }}
+									class={`relative space-y-3 lg:col-span-5 ${reversed ? 'lg:order-1' : 'lg:order-2'}`}
 								>
-									<Icon icon="mdi:github" width="17" aria-hidden="true" />
-								</a>
+									<div
+										aria-hidden="true"
+										class="pointer-events-none absolute -inset-3 -z-0 overflow-hidden rounded-2xl"
+									>
+										<img
+											src={visual.src}
+											alt=""
+											loading="lazy"
+											decoding="async"
+											class="h-full w-full scale-115 object-cover opacity-22 blur-[26px] saturate-[1.35]"
+										/>
+									</div>
+									<div
+										class="relative z-10 overflow-hidden rounded-lg shadow-[0_14px_34px_-16px_rgba(4,9,18,0.7)] ring-1 ring-white/10"
+									>
+										{#if project.hasCaseStudy === true}
+											<a
+												href={`/projects/${project.slug}`}
+												aria-label={`Open ${project.title} case study`}
+												class="block overflow-hidden"
+											>
+												<img
+													src={visual.src}
+													alt={visual.alt}
+													loading="lazy"
+													decoding="async"
+													class="block aspect-[16/10] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025]"
+												/>
+											</a>
+										{:else}
+											<img
+												src={visual.src}
+												alt={visual.alt}
+												loading="lazy"
+												decoding="async"
+												class="block aspect-[16/10] w-full object-cover"
+											/>
+										{/if}
+									</div>
+									<div class="relative z-10">
+										<ProjectDiagram type={project.diagramType} title={project.title} theme="dark" />
+									</div>
+								</div>
 							{/if}
 						</div>
 					</article>
