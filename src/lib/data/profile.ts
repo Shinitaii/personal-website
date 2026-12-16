@@ -86,12 +86,12 @@ export const profile = {
 		experience: {
 			company: 'ORTADEL Technologies Corporation',
 			role: 'Software Developer Intern',
-			period: 'Feb 2026 – May 2026',
+			period: 'Feb 18 – May 8, 2026',
 			summary:
-				'Automated previously manual Google Sheets leave and payroll tracking into a multi-tenant HRIS serving three concurrent clients.',
+				'Extended an existing attendance-tracking prototype into a multi-tenant HRIS with automatic tenant-scoped persistence and dynamic role-based access control.',
 			highlights: [
-				'Architected backend RBAC and JWT tenant-context middleware enforcing company-scoped data isolation.',
-				'Designed shared-schema tenant isolation on the database layer to prevent cross-tenant leakage while keeping client operations independent.'
+				'Architected JWT-derived tenant identity and AsyncLocalStorage request-context middleware enforcing automatic tenant-scoped queries in a base repository layer.',
+				'Implemented dynamic RBAC infrastructure, multi-tenant superadmin workflows, and React AuthContext synchronization across a seven-intern cohort.'
 			]
 		},
 		education: {
