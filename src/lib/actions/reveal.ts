@@ -1,6 +1,15 @@
-export function reveal(node: HTMLElement, options: { delay?: number } = {}) {
+export type RevealOptions = {
+	delay?: number;
+	variant?: 'fade-up' | 'fade-scale';
+};
+
+export function reveal(node: HTMLElement, options: RevealOptions = {}) {
 	if (typeof window === 'undefined') {
 		return {};
+	}
+
+	if (options.variant) {
+		node.setAttribute('data-reveal-variant', options.variant);
 	}
 
 	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,14 +22,18 @@ export function reveal(node: HTMLElement, options: { delay?: number } = {}) {
 		node.style.setProperty('--reveal-delay', `${options.delay}ms`);
 	}
 
-	const rect = node.getBoundingClientRect();
-	if (rect.top <= window.innerHeight * 0.92 && rect.bottom >= 0) {
-		node.setAttribute('data-reveal', 'visible');
-	} else if (rect.bottom < 0) {
-		node.setAttribute('data-reveal', 'hidden-top');
-	} else {
-		node.setAttribute('data-reveal', 'hidden-bottom');
-	}
+	const syncVisibility = () => {
+		const rect = node.getBoundingClientRect();
+		if (rect.top <= window.innerHeight * 0.96 && rect.bottom >= 0) {
+			node.setAttribute('data-reveal', 'visible');
+		} else if (rect.bottom < 0) {
+			node.setAttribute('data-reveal', 'hidden-top');
+		} else {
+			node.setAttribute('data-reveal', 'hidden-bottom');
+		}
+	};
+
+	syncVisibility();
 
 	const observer = new IntersectionObserver(
 		(entries) => {
@@ -35,16 +48,22 @@ export function reveal(node: HTMLElement, options: { delay?: number } = {}) {
 			}
 		},
 		{
-			threshold: 0.05,
-			rootMargin: '0px 0px -24px 0px'
+			threshold: 0.01,
+			rootMargin: '0px 0px -8px 0px'
 		}
 	);
 
 	observer.observe(node);
 
+	const handleHashChange = () => {
+		window.requestAnimationFrame(syncVisibility);
+	};
+	window.addEventListener('hashchange', handleHashChange);
+
 	return {
 		destroy() {
 			observer.disconnect();
+			window.removeEventListener('hashchange', handleHashChange);
 		}
 	};
 }
