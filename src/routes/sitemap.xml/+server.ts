@@ -1,4 +1,5 @@
 import { getVisibleProjects } from '$lib/data/projects';
+import { getVisibleExperiences } from '$lib/data/experience';
 
 export const prerender = true;
 
@@ -9,9 +10,15 @@ export function GET() {
 	const urls = [
 		{ loc: `${SITE_URL}/`, lastmod },
 		...getVisibleProjects()
-			.filter((project) => project.hasCaseStudy === true)
+			.filter((project) => project.hasCaseStudy === true && !project.noindex)
 			.map((project) => ({
 				loc: `${SITE_URL}/projects/${project.slug}`,
+				lastmod
+			})),
+		...getVisibleExperiences()
+			.filter((experience) => experience.hasCaseStudy === true && !experience.noindex)
+			.map((experience) => ({
+				loc: `${SITE_URL}/experience/${experience.slug}`,
 				lastmod
 			}))
 	];

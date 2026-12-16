@@ -16,6 +16,7 @@
 
 	const isHome = $derived(page.url.pathname === '/');
 	const isProjectRoute = $derived(page.url.pathname.startsWith('/projects'));
+	const isExperienceRoute = $derived(page.url.pathname.startsWith('/experience'));
 
 	onMount(() => {
 		const handleKeyDown = (event: KeyboardEvent) => {
@@ -63,6 +64,7 @@
 
 	function isLinkActive(id: string): boolean {
 		if (isProjectRoute && id === 'projects') return true;
+		if (isExperienceRoute && id === 'about') return true;
 		if (isHome && activeSection === id) return true;
 		return false;
 	}

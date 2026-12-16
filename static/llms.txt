@@ -24,6 +24,10 @@ Personal portfolio of Richmond Glenn Viloria — AI-native Product Engineer buil
 - Deck — Study Smarter, Plan Better: https://rgviloria.vercel.app/projects/deck
 - Through the Woods: https://rgviloria.vercel.app/projects/through-the-woods
 
+## Experience Case Studies
+
+- ORTADEL Technologies Corporation (Software Developer Intern): https://rgviloria.vercel.app/experience/ortadel-technologies
+
 ## Contact
 
 - Email: rg.viloria@proton.me
