@@ -5,141 +5,164 @@
 	import { reveal } from '$lib/actions/reveal';
 
 	const visibleExperiences = getVisibleExperiences();
-	const primaryExperience = visibleExperiences[0];
 </script>
 
 <section
 	id="about"
 	aria-labelledby="about-heading"
-	class="border-t border-[var(--color-hairline-dark)]/60 bg-[var(--color-band-about)] py-20 text-[var(--color-dark-ink)] sm:py-24"
+	class="border-t border-[var(--color-hairline-dark)]/60 bg-[var(--color-band-about)] py-20 text-[var(--color-dark-ink)] sm:py-28"
 >
 	<div class="mx-auto max-w-6xl px-5 sm:px-8">
-		<div class="mb-12" use:reveal>
-			<p
-				class="mb-3 text-xs font-medium tracking-[0.16em] text-[var(--color-accent-dark)] uppercase"
-			>
-				Background
-			</p>
-			<h2
-				id="about-heading"
-				class="font-display text-3xl leading-[1.12] font-bold tracking-[-0.02em] sm:text-4xl"
-			>
-				Experience, education &amp; credentials
-			</h2>
+		<div
+			class="mb-14 flex flex-col justify-between gap-4 border-b border-[var(--color-hairline-dark)] pb-8 sm:mb-16 lg:flex-row lg:items-end"
+			use:reveal
+		>
+			<div>
+				<p
+					class="mb-3 text-xs font-medium tracking-[0.16em] text-[var(--color-accent-dark)] uppercase"
+				>
+					Background
+				</p>
+				<h2
+					id="about-heading"
+					class="font-display text-3xl leading-[1.1] font-bold tracking-[-0.02em] sm:text-4xl lg:text-5xl"
+				>
+					Experience, education
+					<span class="font-editorial font-normal text-[var(--color-accent-dark)] italic">
+						&amp; credentials
+					</span>
+				</h2>
+			</div>
 		</div>
 
-		<div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
-			<!-- Work Experience -->
-			{#if primaryExperience}
-				<article
-					use:reveal
-					class="rounded-2xl border border-[var(--color-hairline-dark)] bg-[#182233] p-6 sm:p-8 lg:col-span-7"
-				>
-					<div class="flex flex-wrap items-baseline justify-between gap-2">
-						<p
-							class="text-xs font-medium tracking-[0.14em] text-[var(--color-accent-dark)] uppercase"
-						>
-							Work Experience
-						</p>
-						<span class="text-xs text-[var(--color-dark-muted)]">
-							{primaryExperience.periodLabel}
-							{#if primaryExperience.renderedHours}
-								· {primaryExperience.renderedHours} hours
-							{/if}
-						</span>
-					</div>
-					<h3 class="font-display mt-3 text-xl font-bold text-[var(--color-dark-ink)] sm:text-2xl">
-						{#if primaryExperience.hasCaseStudy === true}
-							<a
-								href={`/experience/${primaryExperience.slug}`}
-								class="transition-colors hover:text-[var(--color-accent-dark)]"
-							>
-								{primaryExperience.organization}
-							</a>
-						{:else}
-							{primaryExperience.organization}
-						{/if}
-					</h3>
-					<p class="mt-1 text-sm font-medium text-[var(--color-dark-muted)]">
-						{primaryExperience.role}
+		<!-- Editorial Stacked Hierarchy: Professional Experience → Education → Certifications -->
+		<div class="divide-y divide-[var(--color-hairline-dark)]/75">
+			<!-- Professional Experience -->
+			<div class="grid grid-cols-1 gap-6 pb-12 sm:pb-14 lg:grid-cols-12 lg:gap-10" use:reveal>
+				<div class="lg:col-span-4">
+					<p
+						class="text-xs font-semibold tracking-[0.16em] text-[var(--color-accent-dark)] uppercase"
+					>
+						Professional Experience
 					</p>
-					<p class="mt-4 text-sm leading-relaxed text-[var(--color-dark-ink)]/90 sm:text-base">
-						{primaryExperience.summary}
-					</p>
-					<ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-[var(--color-dark-muted)]">
-						{#each primaryExperience.highlights as bullet (bullet)}
-							<li class="flex items-start gap-2.5">
-								<Icon
-									icon="lucide:check"
-									width="15"
-									class="mt-1 shrink-0 text-[var(--color-accent-dark)]"
-									aria-hidden="true"
-								/>
-								<span>{bullet}</span>
-							</li>
-						{/each}
-					</ul>
-					{#if primaryExperience.hasCaseStudy === true}
-						<div class="mt-6">
-							<a
-								href={`/experience/${primaryExperience.slug}`}
-								class="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--color-dark-ink)] px-5 py-2.5 text-sm font-semibold text-[#111318] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[var(--color-accent-dark)]"
-							>
-								<span>Read experience case study</span>
-								<Icon icon="lucide:arrow-right" width="15" aria-hidden="true" />
-							</a>
-						</div>
-					{/if}
-				</article>
-			{/if}
+				</div>
 
-			<!-- Education + Certification -->
-			<div class="flex flex-col gap-6 lg:col-span-5" use:reveal={{ delay: 80 }}>
-				<article class="rounded-2xl border border-[var(--color-hairline-dark)] bg-[#182233] p-6">
+				<div class="space-y-8 lg:col-span-8">
+					{#each visibleExperiences as entry (entry.slug)}
+						<article class="space-y-3">
+							<div class="flex flex-wrap items-baseline justify-between gap-2">
+								<h3
+									class="font-display text-2xl font-bold tracking-tight text-[var(--color-dark-ink)]"
+								>
+									{#if entry.hasDetailRecord === true}
+										<a
+											href={`/experience/${entry.slug}`}
+											class="transition-colors hover:text-[var(--color-accent-dark)]"
+										>
+											{entry.organization}
+										</a>
+									{:else}
+										{entry.organization}
+									{/if}
+								</h3>
+								<span class="text-xs font-medium text-[var(--color-dark-subtle)]">
+									{entry.periodLabel}
+									{#if entry.renderedHours}
+										· {entry.renderedHours} hours
+									{/if}
+								</span>
+							</div>
+
+							<p class="text-sm font-medium text-[var(--color-dark-muted)]">
+								{entry.role} · {entry.teamContext}
+							</p>
+
+							<p
+								class="max-w-[62ch] text-sm leading-relaxed text-[var(--color-dark-ink)]/85 sm:text-base"
+							>
+								{entry.summary}
+							</p>
+
+							{#if entry.hasDetailRecord === true}
+								<div class="pt-1">
+									<a
+										href={`/experience/${entry.slug}`}
+										class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[var(--color-accent-dark)] underline decoration-[var(--color-accent-dark)]/40 underline-offset-4 transition-colors hover:decoration-[var(--color-accent-dark)]"
+									>
+										<span>View experience record</span>
+										<Icon icon="lucide:arrow-right" width="14" aria-hidden="true" />
+									</a>
+								</div>
+							{/if}
+						</article>
+					{/each}
+				</div>
+			</div>
+
+			<!-- Education -->
+			<div
+				class="grid grid-cols-1 gap-6 py-10 sm:py-12 lg:grid-cols-12 lg:gap-10"
+				use:reveal={{ delay: 60 }}
+			>
+				<div class="lg:col-span-4">
+					<p
+						class="text-xs font-semibold tracking-[0.16em] text-[var(--color-dark-subtle)] uppercase"
+					>
+						Education
+					</p>
+				</div>
+
+				<article class="space-y-1.5 lg:col-span-8">
 					<div class="flex flex-wrap items-baseline justify-between gap-2">
-						<p
-							class="text-xs font-medium tracking-[0.14em] text-[var(--color-accent-dark)] uppercase"
-						>
-							Education
-						</p>
-						<span class="text-xs text-[var(--color-dark-muted)]">
+						<h3 class="font-display text-xl font-bold tracking-tight text-[var(--color-dark-ink)]">
+							{profile.about.education.institution}
+						</h3>
+						<span class="text-xs font-medium text-[var(--color-dark-subtle)]">
 							{profile.about.education.period}
 						</span>
 					</div>
-					<h3 class="font-display mt-3 text-lg font-bold text-[var(--color-dark-ink)] sm:text-xl">
-						{profile.about.education.institution}
-					</h3>
-					<p class="mt-1.5 text-sm leading-relaxed text-[var(--color-dark-muted)]">
+					<p class="text-sm leading-relaxed text-[var(--color-dark-muted)] sm:text-base">
 						{profile.about.education.degree}
 					</p>
 				</article>
+			</div>
 
-				<article class="rounded-2xl border border-[var(--color-hairline-dark)] bg-[#182233] p-6">
+			<!-- Certifications -->
+			<div
+				class="grid grid-cols-1 gap-6 pt-10 sm:pt-12 lg:grid-cols-12 lg:gap-10"
+				use:reveal={{ delay: 100 }}
+			>
+				<div class="lg:col-span-4">
+					<p
+						class="text-xs font-semibold tracking-[0.16em] text-[var(--color-dark-subtle)] uppercase"
+					>
+						Certifications
+					</p>
+				</div>
+
+				<article class="space-y-1.5 lg:col-span-8">
 					<div class="flex flex-wrap items-baseline justify-between gap-2">
-						<p
-							class="text-xs font-medium tracking-[0.14em] text-[var(--color-accent-dark)] uppercase"
-						>
-							Certification
-						</p>
-						<span class="text-xs text-[var(--color-dark-muted)]">
+						<h3 class="font-display text-xl font-bold tracking-tight text-[var(--color-dark-ink)]">
+							{profile.about.certification.title}
+						</h3>
+						<span class="text-xs font-medium text-[var(--color-dark-subtle)]">
 							{profile.about.certification.period}
 						</span>
 					</div>
-					<h3 class="font-display mt-3 text-lg font-bold text-[var(--color-dark-ink)] sm:text-xl">
-						{profile.about.certification.title}
-					</h3>
-					<p class="mt-1 text-sm text-[var(--color-dark-muted)]">
+					<p class="text-sm text-[var(--color-dark-muted)]">
 						{profile.about.certification.issuer}
 					</p>
-					<a
-						href={profile.about.certification.proofUrl}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[var(--color-accent-dark)] underline decoration-[var(--color-accent-dark)]/40 underline-offset-4 transition-colors hover:decoration-[var(--color-accent-dark)]"
-					>
-						<span>Verify credential on Credly</span>
-						<Icon icon="lucide:arrow-up-right" width="14" aria-hidden="true" />
-					</a>
+					<div class="pt-1">
+						<a
+							href={profile.about.certification.proofUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[var(--color-accent-dark)] underline decoration-[var(--color-accent-dark)]/40 underline-offset-4 transition-colors hover:decoration-[var(--color-accent-dark)]"
+						>
+							<span>Verify credential on Credly</span>
+							<Icon icon="lucide:arrow-up-right" width="14" aria-hidden="true" />
+						</a>
+					</div>
 				</article>
 			</div>
 		</div>

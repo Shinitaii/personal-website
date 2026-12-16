@@ -86,7 +86,7 @@ export const profile = {
 		experience: {
 			company: 'ORTADEL Technologies Corporation',
 			role: 'Software Developer Intern',
-			period: 'Feb 18 – May 8, 2026',
+			period: 'Feb – May 2026',
 			summary:
 				'Extended an existing attendance-tracking prototype into a multi-tenant HRIS with automatic tenant-scoped persistence and dynamic role-based access control.',
 			highlights: [

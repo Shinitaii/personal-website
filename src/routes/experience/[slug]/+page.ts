@@ -5,13 +5,15 @@ import type { EntryGenerator } from './$types';
 export const prerender = true;
 
 export const entries: EntryGenerator = () =>
-	experiences.filter((entry) => entry.hasCaseStudy === true).map((entry) => ({ slug: entry.slug }));
+	experiences
+		.filter((entry) => entry.hasDetailRecord === true)
+		.map((entry) => ({ slug: entry.slug }));
 
 export function load({ params }) {
 	const experience = getExperienceBySlug(params.slug);
 
-	if (!experience || experience.hasCaseStudy !== true) {
-		error(404, 'Experience case study not found');
+	if (!experience || experience.hasDetailRecord !== true) {
+		error(404, 'Experience record not found');
 	}
 
 	return {
