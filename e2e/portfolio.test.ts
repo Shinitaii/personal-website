@@ -93,12 +93,28 @@ test.describe('Portfolio redesign end-to-end verification', () => {
 		await expect(page).toHaveURL(/\/projects\/farmrpg-quest-tracker$/);
 		await expect(page.locator('h1')).toHaveText('FarmRPG Quest Tracker');
 
+		// Top Previous / Next case-study navigation works in project order
+		const topProjectNav = page.locator('main nav[aria-label="Project navigation"]').first();
+		await expect(topProjectNav).toBeVisible();
+		await expect(topProjectNav.locator('a[href="/projects/utilitool"]')).toBeVisible();
+		await expect(topProjectNav.locator('a[href="/projects/moldify"]')).toBeVisible();
+
+		// First project (utilitool) has Next only
+		await topProjectNav.locator('a[href="/projects/utilitool"]').click();
+		await expect(page).toHaveURL(/\/projects\/utilitool$/);
+		await expect(page.locator('main nav[aria-label="Project navigation"] a')).toHaveCount(1);
+		await expect(
+			page.locator(
+				'main nav[aria-label="Project navigation"] a[href="/projects/farmrpg-quest-tracker"]'
+			)
+		).toBeVisible();
+
 		// Daymark route returns 404
 		const daymarkResponse = await page.goto('/projects/daymark');
 		expect(daymarkResponse?.status()).toBe(404);
 	});
 
-	test('navigates from About section to ORTADEL experience case study and enforces 404 on unknown slugs', async ({
+	test('navigates from About section to ORTADEL experience record and enforces 404 on unknown slugs', async ({
 		page
 	}) => {
 		await page.goto('/');
@@ -116,24 +132,30 @@ test.describe('Portfolio redesign end-to-end verification', () => {
 			page.locator('header nav[aria-label="Primary"] a[href="/#about"]')
 		).toHaveAttribute('aria-current', 'location');
 
-		// Sanitized hero SVG diagram is rendered with accessible label
-		await expect(page.locator('main svg[role="img"]')).toBeVisible();
+		// Experience record is implementation-focused (no architecture diagram)
+		await expect(page.locator('main svg[viewBox="0 0 640 200"]')).toHaveCount(0);
 
-		// All eight case-study sections exist
-		for (const id of [
-			'overview',
-			'context',
-			'role',
-			'architecture',
-			'contributions',
-			'collaboration',
-			'lessons',
-			'evidence'
-		]) {
-			await expect(page.locator(`#${id}`)).toBeVisible();
-		}
+		// Experience detail pages use noindex, follow while preserving canonical URL
+		await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+			'href',
+			'https://rgviloria.vercel.app/experience/ortadel-technologies'
+		);
 
-		// Mobile viewport has zero horizontal overflow on experience case study
+		// Overview and Implementations sections exist; Completion section removed
+		await expect(page.locator('#overview')).toBeVisible();
+		await expect(page.locator('#implementations')).toBeVisible();
+		await expect(page.locator('#completion')).toHaveCount(0);
+
+		// Sitemap excludes experience detail URLs and FarmRPG, while keeping indexable pages
+		const sitemapResponse = await page.request.get('/sitemap.xml');
+		expect(sitemapResponse.status()).toBe(200);
+		const sitemapXml = await sitemapResponse.text();
+		expect(sitemapXml).not.toContain('/experience/');
+		expect(sitemapXml).not.toContain('/projects/farmrpg-quest-tracker');
+		expect(sitemapXml).toContain('/projects/utilitool');
+
+		// Mobile viewport has zero horizontal overflow on experience record
 		await page.setViewportSize({ width: 375, height: 812 });
 		const overflow = await page.evaluate(
 			() => document.documentElement.scrollWidth - document.documentElement.clientWidth
