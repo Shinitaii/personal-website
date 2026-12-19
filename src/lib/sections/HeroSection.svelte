@@ -1,30 +1,28 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import Icon from '@iconify/svelte';
-	import ProjectDiagram from '$lib/components/ProjectDiagram.svelte';
 	import { profile } from '$lib/data/profile';
-	import { getVisibleProjects, type ProjectDiagramType } from '$lib/data/projects';
+	import { getVisibleProjects } from '$lib/data/projects';
 
-	type HeroStripItem =
-		| { slug: string; kind: 'image'; src: string }
-		| { slug: string; kind: 'diagram'; title: string; diagramType: ProjectDiagramType };
+	type HeroStripItem = { slug: string; src: string };
 
-	// One visual representation per visible project (screenshot if available, otherwise ProjectDiagram)
-	const heroStripItems: HeroStripItem[] = getVisibleProjects().map((project) => {
+	// Image-only representation for visible projects that have screenshots
+	const baseHeroStripItems: HeroStripItem[] = getVisibleProjects().flatMap((project) => {
 		const preferredVisual =
 			project.visuals?.find((visual) => visual.layout !== 'portrait') ?? project.visuals?.[0];
-		if (preferredVisual) {
-			return {
-				slug: project.slug,
-				kind: 'image',
-				src: preferredVisual.src
-			};
+		if (!preferredVisual) return [];
+		return [{ slug: project.slug, src: preferredVisual.src }];
+	});
+
+	let heroStripItems = $state<HeroStripItem[]>(baseHeroStripItems);
+
+	onMount(() => {
+		const shuffled = [...baseHeroStripItems];
+		for (let i = shuffled.length - 1; i > 0; i--) {
+			const j = Math.floor(Math.random() * (i + 1));
+			[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
 		}
-		return {
-			slug: project.slug,
-			kind: 'diagram',
-			title: project.title,
-			diagramType: project.diagramType
-		};
+		heroStripItems = shuffled;
 	});
 
 	// Subtle vertical cadence so the backdrop feels editorial rather than a uniform grid
@@ -54,23 +52,15 @@
 						<div class="flex shrink-0 items-center gap-8 pr-8 sm:gap-12 sm:pr-12">
 							{#each heroStripItems as item, index (`${pass}-${item.slug}`)}
 								<div
-									class={`relative h-[220px] w-[340px] shrink-0 overflow-hidden rounded-3xl sm:h-[300px] sm:w-[480px] lg:h-[340px] lg:w-[560px] ${tileOffsets[index % tileOffsets.length]}`}
+									class={`relative h-[220px] w-[340px] shrink-0 overflow-hidden rounded-3xl sm:h-[300px] sm:w-[480px] lg:h-[21.25rem] lg:w-[35rem] ${tileOffsets[index % tileOffsets.length]}`}
 								>
-									{#if item.kind === 'image'}
-										<img
-											src={item.src}
-											alt=""
-											loading="eager"
-											decoding="async"
-											class="h-full w-full scale-110 object-cover opacity-50 blur-[14px] saturate-[1.3] sm:opacity-55 sm:blur-[18px]"
-										/>
-									{:else}
-										<div
-											class="flex h-full w-full scale-110 items-center justify-center opacity-50 blur-[10px] saturate-[1.25] sm:opacity-55 sm:blur-[12px]"
-										>
-											<ProjectDiagram type={item.diagramType} title={item.title} theme="light" />
-										</div>
-									{/if}
+									<img
+										src={item.src}
+										alt=""
+										loading="eager"
+										decoding="async"
+										class="h-full w-full scale-110 object-cover opacity-55 blur-[2px] saturate-[1.3] sm:opacity-60"
+									/>
 								</div>
 							{/each}
 						</div>
@@ -83,13 +73,16 @@
 				class="absolute inset-0 bg-gradient-to-b from-[var(--color-paper)]/80 via-[var(--color-paper)]/42 to-[var(--color-paper)]/88"
 			></div>
 			<div
-				class="absolute inset-0 bg-gradient-to-r from-[var(--color-paper)]/85 via-transparent to-[var(--color-paper)]/85"
+				class="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-white via-[var(--color-paper)]/80 to-transparent sm:w-44 lg:w-64"
+			></div>
+			<div
+				class="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-white via-[var(--color-paper)]/80 to-transparent sm:w-44 lg:w-64"
 			></div>
 		</div>
 	{/if}
 
 	<div
-		class="relative z-10 mx-auto flex max-w-6xl flex-col justify-center px-5 pt-14 pb-16 sm:px-8 sm:pt-20 sm:pb-24 lg:min-h-[calc(100vh-4.75rem)] lg:py-16"
+		class="relative z-10 mx-auto flex max-w-6xl flex-col justify-center px-5 pt-14 pb-16 sm:px-8 sm:pt-20 sm:pb-24 lg:max-h-[72rem] lg:min-h-[calc(100vh-4.75rem)] lg:py-16"
 	>
 		<div class="max-w-4xl">
 			<p
