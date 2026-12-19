@@ -33,6 +33,8 @@
 	let panStart: PanOffset = { x: 0, y: 0 };
 	let imageEl = $state<HTMLImageElement | null>(null);
 	let closeButtonEl = $state<HTMLButtonElement | null>(null);
+	let dialogEl = $state<HTMLDivElement | null>(null);
+	let lastFocusedEl: HTMLElement | null = null;
 
 	const activeImage = $derived(images[currentIndex] ?? null);
 	const hasMultiple = $derived(images.length > 1);
@@ -117,9 +119,32 @@
 		}
 	}
 
+	function getFocusableElements(): HTMLElement[] {
+		if (!dialogEl) return [];
+		const selector =
+			'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+		return Array.from(dialogEl.querySelectorAll<HTMLElement>(selector));
+	}
+
 	function handleKeydown(event: KeyboardEvent) {
 		if (!open) return;
 		switch (event.key) {
+			case 'Tab': {
+				const focusable = getFocusableElements();
+				if (focusable.length === 0) return;
+				const first = focusable[0];
+				const last = focusable[focusable.length - 1];
+				if (event.shiftKey) {
+					if (document.activeElement === first || !dialogEl?.contains(document.activeElement)) {
+						event.preventDefault();
+						last.focus();
+					}
+				} else if (document.activeElement === last || !dialogEl?.contains(document.activeElement)) {
+					event.preventDefault();
+					first.focus();
+				}
+				break;
+			}
 			case 'Escape':
 				event.preventDefault();
 				onClose();
@@ -167,14 +192,18 @@
 		}
 	});
 
-	// Lock body scroll and focus close button while modal is open
+	// Lock body scroll, focus close button, and restore focus on close
 	$effect(() => {
 		if (!open) return;
+		lastFocusedEl =
+			document.activeElement instanceof HTMLElement ? document.activeElement : null;
 		const previousOverflow = document.body.style.overflow;
 		document.body.style.overflow = 'hidden';
 		queueMicrotask(() => closeButtonEl?.focus());
 		return () => {
 			document.body.style.overflow = previousOverflow;
+			lastFocusedEl?.focus();
+			lastFocusedEl = null;
 		};
 	});
 </script>
@@ -185,18 +214,19 @@
 	<!-- svelte-ignore a11y_click_events_have_key_events -->
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<div
+		bind:this={dialogEl}
 		role="dialog"
 		aria-modal="true"
 		aria-label="Image preview"
 		tabindex="-1"
-		class="fixed inset-0 z-50 flex flex-col bg-[#0b1019]/92 p-3 backdrop-blur-sm sm:p-6"
+		class="fixed inset-0 z-50 flex flex-col bg-[var(--color-scrim-dark)]/92 p-3 backdrop-blur-sm sm:p-6"
 		onclick={handleBackdropClick}
 	>
 		<!-- Top toolbar -->
 		<div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 pb-3">
 			<div class="flex items-center gap-3 text-sm text-[var(--color-dark-muted)]">
 				{#if hasMultiple}
-					<span class="font-medium text-[var(--color-dark-ink)]">
+					<span aria-live="polite" class="font-medium text-[var(--color-dark-ink)]">
 						{currentIndex + 1} / {images.length}
 					</span>
 				{/if}
@@ -214,11 +244,14 @@
 						onclick={zoomOut}
 						disabled={zoom <= MIN_ZOOM}
 						aria-label="Zoom out"
-						class="inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-[var(--color-band-projects-card)] disabled:cursor-not-allowed disabled:opacity-40"
+						class="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-[var(--color-band-projects-card)] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
 					>
 						<Icon icon="lucide:zoom-out" width="16" aria-hidden="true" />
 					</button>
-					<span class="min-w-[3.25rem] text-center text-xs font-medium tabular-nums">
+					<span
+						aria-live="polite"
+						class="min-w-[3.25rem] text-center text-xs font-medium tabular-nums"
+					>
 						{zoomPercent}
 					</span>
 					<button
@@ -226,7 +259,7 @@
 						onclick={zoomIn}
 						disabled={zoom >= MAX_ZOOM}
 						aria-label="Zoom in"
-						class="inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-[var(--color-band-projects-card)] disabled:cursor-not-allowed disabled:opacity-40"
+						class="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-[var(--color-band-projects-card)] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
 					>
 						<Icon icon="lucide:zoom-in" width="16" aria-hidden="true" />
 					</button>
@@ -235,7 +268,7 @@
 						onclick={resetTransform}
 						disabled={zoom === MIN_ZOOM && pan.x === 0 && pan.y === 0}
 						aria-label="Reset zoom"
-						class="inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-[var(--color-band-projects-card)] disabled:cursor-not-allowed disabled:opacity-40"
+						class="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-[var(--color-band-projects-card)] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
 					>
 						<Icon icon="lucide:rotate-ccw" width="15" aria-hidden="true" />
 					</button>
@@ -246,7 +279,7 @@
 					type="button"
 					onclick={onClose}
 					aria-label="Close preview"
-					class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-hairline-dark)] bg-[var(--color-band-projects)] text-[var(--color-dark-ink)] transition-colors hover:bg-[var(--color-band-projects-card)]"
+					class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-hairline-dark)] bg-[var(--color-band-projects)] text-[var(--color-dark-ink)] transition-colors hover:bg-[var(--color-band-projects-card)]"
 				>
 					<Icon icon="lucide:x" width="18" aria-hidden="true" />
 				</button>
@@ -263,7 +296,7 @@
 						type="button"
 						onclick={goPrev}
 						aria-label="Previous image"
-						class="absolute left-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-hairline-dark)] bg-[var(--color-band-projects)]/90 text-[var(--color-dark-ink)] shadow-lg backdrop-blur-sm transition-colors hover:bg-[var(--color-band-projects-card)] sm:left-4 sm:h-11 sm:w-11"
+						class="absolute left-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-hairline-dark)] bg-[var(--color-band-projects)]/90 text-[var(--color-dark-ink)] shadow-lg backdrop-blur-sm transition-colors hover:bg-[var(--color-band-projects-card)] sm:left-4"
 					>
 						<Icon icon="lucide:chevron-left" width="20" aria-hidden="true" />
 					</button>
@@ -300,7 +333,7 @@
 						type="button"
 						onclick={goNext}
 						aria-label="Next image"
-						class="absolute right-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-hairline-dark)] bg-[var(--color-band-projects)]/90 text-[var(--color-dark-ink)] shadow-lg backdrop-blur-sm transition-colors hover:bg-[var(--color-band-projects-card)] sm:right-4 sm:h-11 sm:w-11"
+						class="absolute right-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-hairline-dark)] bg-[var(--color-band-projects)]/90 text-[var(--color-dark-ink)] shadow-lg backdrop-blur-sm transition-colors hover:bg-[var(--color-band-projects-card)] sm:right-4"
 					>
 						<Icon icon="lucide:chevron-right" width="20" aria-hidden="true" />
 					</button>

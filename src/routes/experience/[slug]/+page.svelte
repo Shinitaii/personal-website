@@ -147,7 +147,7 @@
 			</h1>
 
 			<p
-				class="font-editorial mt-2 text-2xl leading-snug text-[var(--color-accent-light)] italic sm:text-3xl"
+				class="font-editorial mt-2 text-2xl leading-snug text-[var(--color-accent-light)] sm:text-3xl"
 			>
 				{experience.organization}
 			</p>

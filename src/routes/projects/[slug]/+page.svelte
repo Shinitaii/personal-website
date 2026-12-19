@@ -207,7 +207,7 @@
 					</h1>
 
 					<p
-						class="font-editorial mt-3 text-2xl leading-snug text-[var(--color-accent-light)] italic sm:text-3xl"
+						class="font-editorial mt-3 text-2xl leading-snug text-[var(--color-accent-light)] sm:text-3xl"
 					>
 						{project.tagline}
 					</p>
@@ -239,7 +239,7 @@
 								href={project.liveUrl}
 								target="_blank"
 								rel="noopener noreferrer"
-								class="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--color-ink)] px-5 py-2.5 text-sm font-semibold text-[var(--color-paper)] transition-transform hover:-translate-y-0.5 hover:bg-[var(--color-accent-light)]"
+								class="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--color-ink)] px-5 py-2.5 text-sm font-semibold text-[var(--color-paper)] transition-colors duration-200 hover:bg-[var(--color-accent-light)]"
 							>
 								<span>Visit Live Site</span>
 								<Icon icon="lucide:arrow-up-right" width="15" aria-hidden="true" />
@@ -252,7 +252,7 @@
 								rel="noopener noreferrer"
 								class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--color-ink)]/25 px-5 py-2.5 text-sm font-semibold text-[var(--color-ink)] transition-colors hover:border-[var(--color-ink)] hover:bg-[var(--color-paper-tint)]"
 							>
-								<Icon icon="mdi:github" width="17" aria-hidden="true" />
+								<Icon icon="lucide:github" width="17" aria-hidden="true" />
 								<span>View Source on GitHub</span>
 							</a>
 						{/if}
@@ -305,6 +305,34 @@
 
 			<!-- Narrative Column -->
 			<article class="space-y-14 lg:col-span-8 lg:col-start-5">
+				<!-- Compact Mobile/Tablet Contents Disclosure -->
+				<details
+					class="rounded-xl border border-[var(--color-hairline-light)] bg-[var(--color-paper)] px-4 py-3 lg:hidden"
+				>
+					<summary
+						class="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-xs font-semibold tracking-[0.14em] text-[var(--color-ink)] uppercase"
+					>
+						<span>Contents</span>
+						<Icon icon="lucide:chevron-down" width="16" aria-hidden="true" />
+					</summary>
+					<nav aria-label="Case study sections" class="mt-2 space-y-1 border-t border-[var(--color-hairline-light)] pt-2">
+						{#each tocItems as item (item.id)}
+							{@const active = activeSection === item.id}
+							<a
+								href={`#${item.id}`}
+								aria-current={active ? 'location' : undefined}
+								class={`block rounded-md px-2 py-2 text-sm transition-colors ${
+									active
+										? 'bg-[var(--color-paper-tint)] font-semibold text-[var(--color-ink)]'
+										: 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+								}`}
+							>
+								{item.label}
+							</a>
+						{/each}
+					</nav>
+				</details>
+
 				<section id="overview" aria-labelledby="overview-heading" class="space-y-4">
 					<p
 						class="text-xs font-semibold tracking-[0.14em] text-[var(--color-accent-light)] uppercase"
@@ -579,7 +607,7 @@
 											/>
 											<span
 												aria-hidden="true"
-												class="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-ink)]/75 px-3 py-1.5 text-xs font-medium text-[var(--color-paper)] opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+												class="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-ink)]/80 px-3 py-1.5 text-xs font-medium text-[var(--color-paper)] backdrop-blur-sm transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100"
 											>
 												<Icon icon="lucide:zoom-in" width="14" />
 												<span>Inspect</span>
@@ -609,7 +637,7 @@
 											type="button"
 											onclick={() => openPreview(visual.src)}
 											aria-label={`Preview image: ${visual.alt}`}
-											class="group relative flex flex-1 cursor-zoom-in items-center justify-center bg-[#f1f3f6] p-4 focus-visible:outline-offset-[-2px]"
+											class="group relative flex flex-1 cursor-zoom-in items-center justify-center bg-[var(--color-paper-tint)] p-4 focus-visible:outline-offset-[-2px]"
 										>
 											<img
 												src={visual.src}
@@ -620,7 +648,7 @@
 											/>
 											<span
 												aria-hidden="true"
-												class="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-ink)]/75 px-3 py-1.5 text-xs font-medium text-[var(--color-paper)] opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+												class="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-ink)]/80 px-3 py-1.5 text-xs font-medium text-[var(--color-paper)] backdrop-blur-sm transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100"
 											>
 												<Icon icon="lucide:zoom-in" width="14" />
 												<span>Inspect</span>
@@ -827,7 +855,9 @@
 				</section>
 
 				<!-- Return to Selected Work -->
-				<div class="border-t border-[var(--color-hairline-light)] pt-8">
+				<div
+					class="flex flex-col justify-between gap-3 border-t border-[var(--color-hairline-light)] pt-8 sm:flex-row sm:items-center"
+				>
 					<a
 						href="/#projects"
 						class="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[var(--color-ink)] transition-colors hover:text-[var(--color-accent-light)]"
@@ -835,6 +865,36 @@
 						<Icon icon="lucide:arrow-left" width="16" aria-hidden="true" />
 						<span>Back to selected work</span>
 					</a>
+
+					<nav aria-label="Bottom project navigation" class="flex flex-wrap items-center gap-5">
+						{#if previousProject}
+							<a
+								href={`/projects/${previousProject.slug}`}
+								class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)]"
+							>
+								<Icon icon="lucide:chevron-left" width="16" aria-hidden="true" />
+								<span>
+									<span class="sr-only">Previous project: </span>
+									{previousProject.title}
+								</span>
+							</a>
+						{/if}
+						{#if previousProject && nextProject}
+							<span aria-hidden="true" class="text-[var(--color-hairline-light)]">|</span>
+						{/if}
+						{#if nextProject}
+							<a
+								href={`/projects/${nextProject.slug}`}
+								class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-[var(--color-ink)] transition-colors hover:text-[var(--color-accent-light)]"
+							>
+								<span>
+									<span class="sr-only">Next project: </span>
+									{nextProject.title}
+								</span>
+								<Icon icon="lucide:chevron-right" width="16" aria-hidden="true" />
+							</a>
+						{/if}
+					</nav>
 				</div>
 			</article>
 		</div>

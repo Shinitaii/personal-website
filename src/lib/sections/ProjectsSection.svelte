@@ -44,20 +44,14 @@
 		<!-- Section Header -->
 		<div
 			class="mb-14 flex flex-col justify-between gap-4 border-b border-[var(--color-hairline-dark)] pb-8 sm:mb-20 lg:flex-row lg:items-end"
-			use:reveal
 		>
 			<div>
-				<p
-					class="mb-3 text-xs font-medium tracking-[0.16em] text-[var(--color-accent-dark)] uppercase"
-				>
-					Selected Work
-				</p>
 				<h2
 					id="projects-heading"
 					class="font-display text-3xl leading-[1.08] font-bold tracking-[-0.025em] sm:text-4xl lg:text-5xl"
 				>
 					Products built around
-					<span class="font-editorial font-normal text-[var(--color-accent-dark)] italic">
+					<span class="font-editorial font-normal text-[var(--color-accent-dark)]">
 						real constraints
 					</span>
 				</h2>
@@ -77,7 +71,6 @@
 					<div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
 						<!-- Narrative Column -->
 						<div
-							use:reveal={{ delay: 40 }}
 							class={`relative z-10 space-y-5 lg:col-span-5 ${
 								reversed ? 'lg:order-2' : 'lg:order-1'
 							}`}
@@ -90,7 +83,7 @@
 								</span>
 								<span aria-hidden="true" class="text-[var(--color-dark-subtle)]">/</span>
 								<span
-									class="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-accent-dark)]/35 bg-[#141d2c]/80 px-3 py-1 font-medium text-[var(--color-accent-dark)]"
+									class="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-accent-dark)]/35 bg-[var(--color-badge-dark)]/80 px-3 py-1 font-medium text-[var(--color-accent-dark)]"
 								>
 									<Icon icon="lucide:activity" width="12" aria-hidden="true" />
 									<span>{project.statusLabel}</span>
@@ -157,7 +150,7 @@
 								{#if project.hasCaseStudy === true}
 									<a
 										href={`/projects/${project.slug}`}
-										class="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--color-dark-ink)] px-5 py-2.5 text-sm font-semibold text-[#111318] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[var(--color-accent-dark)]"
+										class="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--color-dark-ink)] px-5 py-2.5 text-sm font-semibold text-[var(--color-ink)] transition-colors duration-200 hover:bg-[var(--color-accent-dark)]"
 									>
 										<span>Read case study</span>
 										<Icon icon="lucide:arrow-right" width="15" aria-hidden="true" />
@@ -181,7 +174,7 @@
 										rel="noopener noreferrer"
 										class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--color-hairline-dark)] px-4 py-2 text-sm font-medium text-[var(--color-dark-muted)] transition-colors hover:border-[var(--color-dark-ink)]/50 hover:text-[var(--color-dark-ink)]"
 									>
-										<Icon icon="mdi:github" width="16" aria-hidden="true" />
+										<Icon icon="lucide:github" width="16" aria-hidden="true" />
 										<span>Repository</span>
 									</a>
 								{/if}
@@ -222,7 +215,7 @@
 											type="button"
 											onclick={() => openPreview(visual)}
 											aria-label={`Preview ${project.title} image`}
-											class="group/image block w-full cursor-zoom-in overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-dark)]"
+											class="group/image relative block w-full cursor-zoom-in overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-dark)]"
 										>
 											<img
 												src={visual.src}
@@ -231,18 +224,20 @@
 												decoding="async"
 												class="block aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover/image:scale-[1.02]"
 											/>
+											<span
+												aria-hidden="true"
+												class="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-[#0d131d]/85 px-3 py-1.5 text-xs font-medium text-[var(--color-dark-ink)] shadow-sm backdrop-blur-sm transition-opacity sm:opacity-0 sm:group-hover/image:opacity-100 sm:group-focus-visible/image:opacity-100"
+											>
+												<Icon icon="lucide:zoom-in" width="14" />
+												<span>Preview</span>
+											</span>
 										</button>
 									</div>
 									<ProjectDiagram type={project.diagramType} title={project.title} theme="dark" />
 								</div>
 							{:else}
-								<!-- Daymark: no screenshot on disk; use verified architecture schematic with subtle depth glow -->
-								<div
-									aria-hidden="true"
-									use:parallax={{ speed: 0.2, maxOffset: 36 }}
-									class="parallax-layer pointer-events-none absolute -inset-6 -z-0 rounded-3xl bg-[radial-gradient(ellipse_at_center,rgba(147,197,253,0.18)_0%,transparent_72%)] blur-2xl sm:-inset-10"
-								></div>
-								<div use:reveal={{ variant: 'fade-scale', delay: 110 }} class="relative z-10">
+								<!-- Daymark: no screenshot on disk; use verified architecture schematic -->
+								<div class="relative z-10">
 									<div
 										use:parallax={{ speed: -0.08, maxOffset: 16 }}
 										class="parallax-layer shadow-[0_24px_60px_-20px_rgba(4,9,18,0.65)]"
@@ -259,16 +254,8 @@
 
 		<!-- Slice 3: Additional Projects — Smaller Alternating Editorial Entries -->
 		<div class="mt-20 border-t border-[var(--color-hairline-dark)] pt-16 sm:mt-24 sm:pt-20">
-			<div
-				class="mb-10 flex flex-col justify-between gap-3 sm:mb-14 sm:flex-row sm:items-end"
-				use:reveal
-			>
+			<div class="mb-10 flex flex-col justify-between gap-3 sm:mb-14 sm:flex-row sm:items-end">
 				<div>
-					<p
-						class="mb-2 text-xs font-medium tracking-[0.16em] text-[var(--color-dark-subtle)] uppercase"
-					>
-						Additional Projects
-					</p>
 					<h3
 						class="font-display text-2xl font-bold tracking-tight text-[var(--color-dark-ink)] sm:text-3xl"
 					>
@@ -288,7 +275,6 @@
 						<div class="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-10">
 							<!-- Compact Narrative -->
 							<div
-								use:reveal={{ delay: 40 }}
 								class={`space-y-3 lg:col-span-7 ${
 									reversed ? 'lg:order-2 lg:text-right' : 'lg:order-1'
 								}`}
@@ -360,7 +346,7 @@
 											aria-label={`${project.title} source on GitHub`}
 											class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--color-hairline-dark)] text-[var(--color-dark-muted)] transition-colors hover:border-[var(--color-dark-ink)]/50 hover:text-[var(--color-dark-ink)]"
 										>
-											<Icon icon="mdi:github" width="17" aria-hidden="true" />
+											<Icon icon="lucide:github" width="17" aria-hidden="true" />
 										</a>
 									{/if}
 								</div>
@@ -369,7 +355,6 @@
 							<!-- Compact Preview + Architecture Diagram -->
 							{#if visual}
 								<div
-									use:reveal={{ variant: 'fade-scale', delay: 90 }}
 									class={`relative space-y-3 lg:col-span-5 ${reversed ? 'lg:order-1' : 'lg:order-2'}`}
 								>
 									<div
@@ -391,7 +376,7 @@
 											type="button"
 											onclick={() => openPreview(visual)}
 											aria-label={`Preview ${project.title} image`}
-											class="group/image block w-full cursor-zoom-in overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-dark)]"
+											class="group/image relative block w-full cursor-zoom-in overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-dark)]"
 										>
 											<img
 												src={visual.src}
@@ -400,6 +385,13 @@
 												decoding="async"
 												class="block aspect-[16/10] w-full object-cover transition-transform duration-500 ease-out group-hover/image:scale-[1.025]"
 											/>
+											<span
+												aria-hidden="true"
+												class="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-[#0d131d]/85 px-3 py-1.5 text-xs font-medium text-[var(--color-dark-ink)] shadow-sm backdrop-blur-sm transition-opacity sm:opacity-0 sm:group-hover/image:opacity-100 sm:group-focus-visible/image:opacity-100"
+											>
+												<Icon icon="lucide:zoom-in" width="14" />
+												<span>Preview</span>
+											</span>
 										</button>
 									</div>
 									<div class="relative z-10">
