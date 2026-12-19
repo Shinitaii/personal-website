@@ -3,19 +3,82 @@
 	import Header from '$lib/Header.svelte';
 	import Footer from '$lib/Footer.svelte';
 	import UpButton from '$lib/UpButton.svelte';
+	import ImagePreviewModal from '$lib/components/ImagePreviewModal.svelte';
 	import { profile } from '$lib/data/profile';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 	const experience = $derived(data.experience);
+	const allVisuals = $derived(experience.visuals ?? []);
+	let previewOpen = $state(false);
+	let previewIndex = $state(0);
+
+	function openPreview(index: number) {
+		previewIndex = index;
+		previewOpen = true;
+	}
+
+	const tocItems = $derived.by(() => {
+		const items = [
+			{ id: 'overview', label: '01 Overview' },
+			{ id: 'implementations', label: '02 Implementations' }
+		];
+		if (allVisuals.length > 0) {
+			items.push({ id: 'visuals', label: '03 Visuals' });
+		}
+		return items;
+	});
+
+	const sectionIndex = $derived.by(() => {
+		const map: Record<string, string> = {};
+		for (const item of tocItems) {
+			map[item.id] = item.label.slice(0, 2);
+		}
+		return map;
+	});
+
+	let activeSection = $state<string>('');
+
+	$effect(() => {
+		const ids = tocItems.map((item) => item.id);
+		const sections = ids
+			.map((id) => document.getElementById(id))
+			.filter((el): el is HTMLElement => el !== null);
+
+		if (sections.length === 0 || typeof IntersectionObserver === 'undefined') {
+			return;
+		}
+
+		activeSection = sections[0].id;
+
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) {
+						activeSection = entry.target.id;
+					}
+				}
+			},
+			{
+				rootMargin: '-35% 0px -55% 0px',
+				threshold: 0
+			}
+		);
+
+		for (const section of sections) {
+			observer.observe(section);
+		}
+
+		return () => observer.disconnect();
+	});
 
 	const canonicalUrl = $derived(`${profile.siteUrl}/experience/${experience.slug}`);
-	const pageTitle = $derived(`${experience.organization} — Experience | ${profile.name}`);
+	const pageTitle = $derived(`${experience.role} — Experience | ${profile.name}`);
 
 	const articleSchema = $derived({
 		'@context': 'https://schema.org',
 		'@type': 'Article',
-		headline: `${experience.organization} — ${experience.role}`,
+		headline: `${experience.role} — ${experience.organization}`,
 		description: experience.summary,
 		datePublished: experience.endDate ?? experience.startDate,
 		url: canonicalUrl,
@@ -53,7 +116,7 @@
 		aria-labelledby="experience-title"
 		class="border-b border-[var(--color-hairline-light)] bg-[var(--color-paper)] py-12 text-[var(--color-ink)] sm:py-16"
 	>
-		<div class="mx-auto max-w-4xl px-5 sm:px-8">
+		<div class="mx-auto max-w-6xl px-5 sm:px-8">
 			<a
 				href="/#about"
 				class="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)]"
@@ -80,13 +143,13 @@
 				id="experience-title"
 				class="font-display mt-4 text-3xl leading-[1.08] font-bold tracking-[-0.025em] sm:text-5xl"
 			>
-				{experience.organization}
+				{experience.role}
 			</h1>
 
 			<p
 				class="font-editorial mt-2 text-2xl leading-snug text-[var(--color-accent-light)] italic sm:text-3xl"
 			>
-				{experience.role}
+				{experience.organization}
 			</p>
 
 			<dl
@@ -120,14 +183,41 @@
 
 	<!-- Implementation-Focused Experience Record Body -->
 	<div class="bg-[var(--color-paper-tint)] py-14 text-[var(--color-ink)] sm:py-20">
-		<article class="mx-auto max-w-4xl space-y-12 px-5 sm:px-8">
-			<!-- Overview -->
-			<section id="overview" aria-labelledby="overview-heading" class="space-y-3">
-				<p
-					class="text-xs font-semibold tracking-[0.14em] text-[var(--color-accent-light)] uppercase"
-				>
-					Overview
-				</p>
+		<div class="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-5 sm:px-8 lg:grid-cols-12">
+			<!-- Sticky Experience Index -->
+			<aside aria-label="Experience sections" class="hidden lg:col-span-3 lg:block">
+				<nav class="sticky top-24 space-y-1 border-l border-[var(--color-hairline-light)] pl-4">
+					<p
+						class="mb-3 text-xs font-semibold tracking-[0.14em] text-[var(--color-ink-subtle)] uppercase"
+					>
+						Contents
+					</p>
+					{#each tocItems as item (item.id)}
+						{@const active = activeSection === item.id}
+						<a
+							href={`#${item.id}`}
+							aria-current={active ? 'location' : undefined}
+							class={`-ml-[17px] block border-l-2 py-1.5 pl-4 text-sm transition-colors ${
+								active
+									? 'border-[var(--color-accent-light)] font-semibold text-[var(--color-ink)]'
+									: 'border-transparent text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+							}`}
+						>
+							{item.label}
+						</a>
+					{/each}
+				</nav>
+			</aside>
+
+			<!-- Narrative Column -->
+			<article class="space-y-14 lg:col-span-8 lg:col-start-5">
+				<!-- Overview -->
+				<section id="overview" aria-labelledby="overview-heading" class="space-y-3">
+					<p
+						class="text-xs font-semibold tracking-[0.14em] text-[var(--color-accent-light)] uppercase"
+					>
+						{sectionIndex.overview} · Overview
+					</p>
 				<h2
 					id="overview-heading"
 					class="font-display text-2xl font-bold tracking-tight sm:text-3xl"
@@ -149,7 +239,7 @@
 					<p
 						class="text-xs font-semibold tracking-[0.14em] text-[var(--color-accent-light)] uppercase"
 					>
-						Implementations
+						{sectionIndex.implementations} · Implementations
 					</p>
 					<h2
 						id="implementations-heading"
@@ -231,9 +321,76 @@
 					</div>
 				</div>
 			</section>
+
+			{#if allVisuals.length > 0}
+				<!-- Supporting Visuals (certificates, approved artifacts, etc.) -->
+				<section
+					id="visuals"
+					aria-labelledby="visuals-heading"
+					class="space-y-4 border-t border-[var(--color-hairline-light)] pt-10"
+				>
+					<div class="space-y-2">
+						<p
+							class="text-xs font-semibold tracking-[0.14em] text-[var(--color-accent-light)] uppercase"
+						>
+							{sectionIndex.visuals} · Supporting visuals
+						</p>
+						<h2
+							id="visuals-heading"
+							class="font-display text-2xl font-bold tracking-tight sm:text-3xl"
+						>
+							Proof &amp; visuals
+						</h2>
+					</div>
+
+					<div class={`grid grid-cols-1 gap-6 ${allVisuals.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+						{#each allVisuals as visual, index (visual.src)}
+							<figure
+								class="overflow-hidden rounded-xl border border-[var(--color-hairline-light)] bg-[var(--color-paper)] shadow-sm"
+							>
+								<button
+									type="button"
+									onclick={() => openPreview(index)}
+									aria-label={`Open visual preview: ${visual.alt}`}
+									class="group relative block w-full cursor-zoom-in overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-light)]"
+								>
+									<img
+										src={visual.src}
+										alt={visual.alt}
+										loading="lazy"
+										class="block h-auto w-full object-contain transition-transform duration-300 group-hover:scale-[1.01]"
+									/>
+									<span
+										class="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-band-projects)]/90 px-3 py-1.5 text-xs font-medium text-[var(--color-dark-ink)] shadow-sm backdrop-blur-sm transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100"
+									>
+										<Icon icon="lucide:expand" width="13" aria-hidden="true" />
+										<span>Click to enlarge</span>
+									</span>
+								</button>
+								<figcaption
+									class="border-t border-[var(--color-hairline-light)] px-4 py-3 text-xs leading-relaxed text-[var(--color-ink-muted)] sm:px-5 sm:text-sm"
+								>
+									{visual.caption}
+								</figcaption>
+							</figure>
+						{/each}
+					</div>
+				</section>
+			{/if}
 		</article>
+		</div>
 	</div>
 </main>
+
+{#if allVisuals.length > 0}
+	<ImagePreviewModal
+		images={allVisuals}
+		currentIndex={previewIndex}
+		open={previewOpen}
+		onClose={() => (previewOpen = false)}
+		onSelect={(index) => (previewIndex = index)}
+	/>
+{/if}
 
 <UpButton />
 <Footer />

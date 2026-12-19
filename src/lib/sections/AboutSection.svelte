@@ -49,7 +49,7 @@
 
 				<div class="space-y-8 lg:col-span-8">
 					{#each visibleExperiences as entry (entry.slug)}
-						<article class="space-y-3">
+						<article class="space-y-2.5">
 							<div class="flex flex-wrap items-baseline justify-between gap-2">
 								<h3
 									class="font-display text-2xl font-bold tracking-tight text-[var(--color-dark-ink)]"
@@ -59,10 +59,10 @@
 											href={`/experience/${entry.slug}`}
 											class="transition-colors hover:text-[var(--color-accent-dark)]"
 										>
-											{entry.organization}
+											{entry.role}
 										</a>
 									{:else}
-										{entry.organization}
+										{entry.role}
 									{/if}
 								</h3>
 								<span class="text-xs font-medium text-[var(--color-dark-subtle)]">
@@ -74,14 +74,22 @@
 							</div>
 
 							<p class="text-sm font-medium text-[var(--color-dark-muted)]">
-								{entry.role} · {entry.teamContext}
+								{entry.organization}{#if entry.teamContext}
+									· {entry.teamContext}
+								{/if}
 							</p>
 
-							<p
-								class="max-w-[62ch] text-sm leading-relaxed text-[var(--color-dark-ink)]/85 sm:text-base"
-							>
-								{entry.summary}
-							</p>
+							{#if entry.summary}
+								<p
+									class="max-w-[62ch] pt-0.5 text-sm leading-relaxed text-[var(--color-dark-ink)]/85 sm:text-base"
+								>
+									{entry.summary}
+								</p>
+							{:else}
+								<p class="text-sm text-[var(--color-dark-subtle)]">
+									{entry.statusLabel}
+								</p>
+							{/if}
 
 							{#if entry.hasDetailRecord === true}
 								<div class="pt-1">

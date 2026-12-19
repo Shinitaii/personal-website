@@ -120,12 +120,21 @@ test.describe('Portfolio redesign end-to-end verification', () => {
 		await page.goto('/');
 
 		const aboutSection = page.locator('#about');
+		await expect(aboutSection.locator('h3').nth(0)).toHaveText(
+			'Quality Assurance & LiveOps Specialist'
+		);
+		await expect(aboutSection).toContainText('GameOps Inc.');
+		await expect(aboutSection).toContainText('Selected · Pending Onboarding');
+		await expect(aboutSection).toContainText('Incoming / Pending Start');
+		await expect(aboutSection.locator('a[href="/experience/gameops-inc"]')).toHaveCount(0);
+
+		await expect(aboutSection.locator('h3').nth(1)).toHaveText('Software Developer Intern');
 		await expect(aboutSection).toContainText('ORTADEL Technologies Corporation');
 		await expect(aboutSection).not.toContainText('three concurrent clients');
 
 		await aboutSection.locator('a[href="/experience/ortadel-technologies"]').first().click();
 		await expect(page).toHaveURL(/\/experience\/ortadel-technologies$/);
-		await expect(page.locator('h1')).toHaveText('ORTADEL Technologies Corporation');
+		await expect(page.locator('h1')).toHaveText('Software Developer Intern');
 
 		// Primary nav highlights About on /experience/*
 		await expect(
@@ -162,7 +171,10 @@ test.describe('Portfolio redesign end-to-end verification', () => {
 		);
 		expect(overflow).toBeLessThanOrEqual(0);
 
-		// Unknown experience slug returns 404
+		// Homepage-only incoming experience and unknown experience slug both return 404
+		const gameopsResponse = await page.goto('/experience/gameops-inc');
+		expect(gameopsResponse?.status()).toBe(404);
+
 		const missingResponse = await page.goto('/experience/nonexistent-company');
 		expect(missingResponse?.status()).toBe(404);
 	});

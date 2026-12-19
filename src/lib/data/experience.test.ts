@@ -3,9 +3,20 @@ import { experiences, getExperienceBySlug, getVisibleExperiences } from './exper
 import { profile } from './profile';
 
 describe('professional experience record model and ORTADEL baseline', () => {
-	it('exposes ORTADEL Technologies Corporation as a visible experience record by slug', () => {
+	it('exposes GameOps Inc. as an incoming homepage-only entry ahead of ORTADEL', () => {
 		const visible = getVisibleExperiences();
-		expect(visible.map((entry) => entry.slug)).toEqual(['ortadel-technologies']);
+		expect(visible.map((entry) => entry.slug)).toEqual(['gameops-inc', 'ortadel-technologies']);
+
+		const gameops = getExperienceBySlug('gameops-inc');
+		expect(gameops).toBeDefined();
+		expect(gameops?.organization).toBe('GameOps Inc.');
+		expect(gameops?.role).toBe('Quality Assurance & LiveOps Specialist');
+		expect(gameops?.statusLabel).toBe('Selected · Pending Onboarding');
+		expect(gameops?.periodLabel).toBe('Incoming / Pending Start');
+		expect(gameops?.startDate).toBeUndefined();
+		expect(gameops?.summary).toBeUndefined();
+		expect(gameops?.hasDetailRecord).toBe(false);
+		expect(gameops?.implementations).toEqual([]);
 
 		const ortadel = getExperienceBySlug('ortadel-technologies');
 		expect(ortadel).toBeDefined();

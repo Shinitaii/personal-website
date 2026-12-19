@@ -3,25 +3,32 @@ export type ImplementationGroup = {
 	items: string[];
 };
 
+export type ExperienceVisual = {
+	src: string;
+	alt: string;
+	caption: string;
+};
+
 export type ExperienceEntry = {
 	slug: string;
 	organization: string;
 	role: string;
-	startDate: string;
+	startDate?: string;
 	endDate?: string;
 	periodLabel: string;
 	renderedHours?: number;
-	teamContext: string;
+	teamContext?: string;
 	statusLabel: string;
 	visible?: boolean;
 	hasDetailRecord?: boolean;
 	sortYear: number;
 	sortRank: number;
-	summary: string;
+	summary?: string;
 	overview: string;
 	implementations: ImplementationGroup[];
 	collaborativeWork: string[];
 	teamDevelopment: string[];
+	visuals?: ExperienceVisual[];
 };
 
 const rawExperiences: ExperienceEntry[] = [
@@ -77,7 +84,15 @@ const rawExperiences: ExperienceEntry[] = [
 		collaborativeWork: [
 			'Collaborated with teammates to integrate newly developed HRIS modules into the shared application.'
 		],
-		teamDevelopment: ['Broader HRIS features were developed across the seven-intern cohort.']
+		teamDevelopment: ['Broader HRIS features were developed across the seven-intern cohort.'],
+		visuals: [
+			{
+				src: '/images/experience/ortadel-certificate.webp',
+				alt: 'Certificate of Completion for Richmond Glenn M. Viloria at ORTADEL Technologies Corporation, with the company seal and supervisor signature redacted.',
+				caption:
+					'Certificate of Completion issued May 14, 2026 for 490 training hours (February 18 to May 8, 2026). The company seal and supervisor signature are covered for privacy.'
+			}
+		]
 	}
 ];
 
