@@ -24,7 +24,7 @@
 <section
 	id="contact"
 	aria-labelledby="contact-heading"
-	class="relative overflow-hidden border-t border-[var(--color-hairline-light)] bg-[var(--color-paper)] py-24 text-[var(--color-ink)] sm:py-36"
+	class="relative overflow-hidden bg-[var(--color-paper)] py-24 text-[var(--color-ink)] sm:py-36"
 >
 	<!-- Subtle atmospheric depth backdrop -->
 	<div

@@ -39,6 +39,20 @@
 		text-rendering: optimizeLegibility;
 	}
 
+	@media (min-width: 1920px) {
+		html {
+			font-size: 18px;
+			--container-6xl: 84rem;
+		}
+	}
+
+	@media (min-width: 2400px) {
+		html {
+			font-size: 20px;
+			--container-6xl: 96rem;
+		}
+	}
+
 	body {
 		min-height: 100vh;
 		overflow-x: clip;

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { profile } from '$lib/data/profile';
 
-	const year = new Date().getFullYear();
+	const copyrightYears = '2022–2026';
 </script>
 
 <footer
@@ -10,7 +10,7 @@
 	<div
 		class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-5 py-8 text-sm sm:flex-row sm:items-center sm:px-8"
 	>
-		<p>&copy; {year} {profile.name}. Built with SvelteKit and deliberate engineering.</p>
+		<p>&copy; {copyrightYears} {profile.name}. Built with SvelteKit and deliberate engineering.</p>
 		<div class="flex flex-wrap items-center gap-6">
 			<a
 				href={profile.contact.sourceUrl}
