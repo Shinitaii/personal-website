@@ -16,13 +16,14 @@ describe('portfolio projects accuracy and completeness', () => {
 		expect(featuredSlugs).toEqual(['utilitool', 'farmrpg-quest-tracker', 'daymark']);
 	});
 
-	it('publishes exactly the five audited case studies and keeps Daymark homepage-only', () => {
+	it('publishes all six audited case studies including Daymark with verified visuals', () => {
 		const publishedCaseStudySlugs = getVisibleProjects()
 			.filter((p) => p.hasCaseStudy === true)
 			.map((p) => p.slug);
 		expect(publishedCaseStudySlugs).toEqual([
 			'utilitool',
 			'farmrpg-quest-tracker',
+			'daymark',
 			'moldify',
 			'deck',
 			'through-the-woods'
@@ -31,22 +32,27 @@ describe('portfolio projects accuracy and completeness', () => {
 		const daymark = getProjectBySlug('daymark');
 		expect(daymark).toBeDefined();
 		expect(daymark?.startPeriod).toBe('2026-12-01');
-		expect(daymark?.hasCaseStudy).toBe(false);
+		expect(daymark?.hasCaseStudy).toBe(true);
 		expect(daymark?.statusLabel).toBe('Active · In Development');
 		expect(daymark?.platform).toBe('Desktop');
 		expect(daymark?.githubUrl).toBeUndefined();
 		expect(daymark?.liveUrl).toBeUndefined();
-		expect(daymark?.aiWorkflow).toBeUndefined();
+		expect(daymark?.aiWorkflow).toBeDefined();
+		expect(daymark?.visuals?.length).toBe(4);
 		expect(JSON.stringify(daymark?.statusBreakdown.planned)).toMatch(/subtasks/i);
 	});
 
-	it('preserves FarmRPG Quest Tracker exact title and Utilitool staging distinction', () => {
+	it('preserves FarmRPG Quest Tracker exact title and Utilitool private production status', () => {
 		const farmrpg = getProjectBySlug('farmrpg-quest-tracker');
 		expect(farmrpg?.title).toBe('FarmRPG Quest Tracker');
 		expect(farmrpg?.statusLabel).toBe('Live · Active Development');
 
 		const utilitool = getProjectBySlug('utilitool');
-		expect(utilitool?.statusLabel).toBe('Active · Staging Migration');
+		expect(utilitool?.statusLabel).toBe('Live · Private Production');
+		expect(utilitool?.liveUrl).toBeUndefined();
+		expect(utilitool?.summary).toContain(
+			'Privately deployed and actively maintained for personal use.'
+		);
 	});
 
 	it('keeps hidden projects out of visible listings', () => {
@@ -92,6 +98,7 @@ describe('portfolio projects accuracy and completeness', () => {
 		const text = JSON.stringify(moldify);
 		expect(text).toContain('93.33%');
 		expect(text.toLowerCase()).toContain('synthetic-data overfitting');
+		expect(text).not.toMatch(/vgg16|opencv|frontend proxy|ec2\/vpc|automated photo validator/i);
 	});
 
 	it('ensures every visible project has progressive-disclosure layers and explicit status separation', () => {

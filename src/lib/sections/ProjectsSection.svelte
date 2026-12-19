@@ -1,13 +1,30 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte';
+	import ImagePreviewModal from '$lib/components/ImagePreviewModal.svelte';
 	import ProjectDiagram from '$lib/components/ProjectDiagram.svelte';
-	import { getFeaturedProjects, getSecondaryProjects, type Project } from '$lib/data/projects';
+	import {
+		getFeaturedProjects,
+		getSecondaryProjects,
+		type Project,
+		type ProjectVisual
+	} from '$lib/data/projects';
 	import { formatPeriod } from '$lib/utils/period';
 	import { reveal } from '$lib/actions/reveal';
 	import { parallax } from '$lib/actions/parallax';
 
 	const featuredProjects = getFeaturedProjects();
 	const secondaryProjects = getSecondaryProjects();
+
+	let previewVisual = $state<ProjectVisual | null>(null);
+	const previewImages = $derived(previewVisual ? [previewVisual] : []);
+
+	function openPreview(visual: ProjectVisual) {
+		previewVisual = visual;
+	}
+
+	function closePreview() {
+		previewVisual = null;
+	}
 
 	function getPrimaryVisual(project: Project) {
 		return project.visuals?.find((visual) => visual.layout !== 'portrait') ?? project.visuals?.[0];
@@ -56,7 +73,7 @@
 			{#each featuredProjects as project, index (project.slug)}
 				{@const visual = getPrimaryVisual(project)}
 				{@const reversed = index % 2 === 1}
-				<article class="group relative py-16 first:pt-2 last:pb-10 sm:py-24 lg:py-28">
+				<article class="relative py-16 first:pt-2 last:pb-10 sm:py-24 lg:py-28">
 					<div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
 						<!-- Narrative Column -->
 						<div
@@ -201,29 +218,20 @@
 										use:parallax={{ speed: -0.1, maxOffset: 20 }}
 										class="parallax-layer overflow-hidden rounded-xl shadow-[0_24px_60px_-20px_rgba(4,9,18,0.75)] ring-1 ring-white/12"
 									>
-										{#if project.hasCaseStudy === true}
-											<a
-												href={`/projects/${project.slug}`}
-												aria-label={`Open ${project.title} case study`}
-												class="block overflow-hidden"
-											>
-												<img
-													src={visual.src}
-													alt={visual.alt}
-													loading="lazy"
-													decoding="async"
-													class="block aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
-												/>
-											</a>
-										{:else}
+										<button
+											type="button"
+											onclick={() => openPreview(visual)}
+											aria-label={`Preview ${project.title} image`}
+											class="group/image block w-full cursor-zoom-in overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-dark)]"
+										>
 											<img
 												src={visual.src}
 												alt={visual.alt}
 												loading="lazy"
 												decoding="async"
-												class="block aspect-[16/10] w-full object-cover"
+												class="block aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover/image:scale-[1.02]"
 											/>
-										{/if}
+										</button>
 									</div>
 									<ProjectDiagram type={project.diagramType} title={project.title} theme="dark" />
 								</div>
@@ -276,7 +284,7 @@
 				{#each secondaryProjects as project, index (project.slug)}
 					{@const visual = getPrimaryVisual(project)}
 					{@const reversed = index % 2 === 1}
-					<article class="group py-10 first:pt-0 sm:py-12">
+					<article class="py-10 first:pt-0 sm:py-12">
 						<div class="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-10">
 							<!-- Compact Narrative -->
 							<div
@@ -379,29 +387,20 @@
 									<div
 										class="relative z-10 overflow-hidden rounded-lg shadow-[0_14px_34px_-16px_rgba(4,9,18,0.7)] ring-1 ring-white/10"
 									>
-										{#if project.hasCaseStudy === true}
-											<a
-												href={`/projects/${project.slug}`}
-												aria-label={`Open ${project.title} case study`}
-												class="block overflow-hidden"
-											>
-												<img
-													src={visual.src}
-													alt={visual.alt}
-													loading="lazy"
-													decoding="async"
-													class="block aspect-[16/10] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025]"
-												/>
-											</a>
-										{:else}
+										<button
+											type="button"
+											onclick={() => openPreview(visual)}
+											aria-label={`Preview ${project.title} image`}
+											class="group/image block w-full cursor-zoom-in overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-dark)]"
+										>
 											<img
 												src={visual.src}
 												alt={visual.alt}
 												loading="lazy"
 												decoding="async"
-												class="block aspect-[16/10] w-full object-cover"
+												class="block aspect-[16/10] w-full object-cover transition-transform duration-500 ease-out group-hover/image:scale-[1.025]"
 											/>
-										{/if}
+										</button>
 									</div>
 									<div class="relative z-10">
 										<ProjectDiagram type={project.diagramType} title={project.title} theme="dark" />
@@ -415,3 +414,11 @@
 		</div>
 	</div>
 </section>
+
+<ImagePreviewModal
+	images={previewImages}
+	currentIndex={0}
+	open={previewVisual !== null}
+	onClose={closePreview}
+	onSelect={() => {}}
+/>

@@ -4,6 +4,7 @@
 	import Footer from '$lib/Footer.svelte';
 	import UpButton from '$lib/UpButton.svelte';
 	import ProjectDiagram from '$lib/components/ProjectDiagram.svelte';
+	import ImagePreviewModal from '$lib/components/ImagePreviewModal.svelte';
 	import { profile } from '$lib/data/profile';
 	import { formatPeriod } from '$lib/utils/period';
 	import type { PageData } from './$types';
@@ -53,14 +54,65 @@
 		return items;
 	});
 
-	const wideVisuals = $derived((project.visuals ?? []).filter((v) => v.layout !== 'portrait'));
-	const portraitVisuals = $derived((project.visuals ?? []).filter((v) => v.layout === 'portrait'));
+	const allVisuals = $derived(project.visuals ?? []);
+	const wideVisuals = $derived(allVisuals.filter((v) => v.layout !== 'portrait'));
+	const portraitVisuals = $derived(allVisuals.filter((v) => v.layout === 'portrait'));
+	let previewOpen = $state(false);
+	let previewIndex = $state(0);
+
+	function openPreview(src: string) {
+		const idx = allVisuals.findIndex((v) => v.src === src);
+		if (idx !== -1) {
+			previewIndex = idx;
+			previewOpen = true;
+		}
+	}
+
+	function closePreview() {
+		previewOpen = false;
+	}
+
 	const sectionIndex = $derived.by(() => {
 		const map: Record<string, string> = {};
 		for (const item of tocItems) {
 			map[item.id] = item.label.slice(0, 2);
 		}
 		return map;
+	});
+
+	let activeSection = $state<string>('');
+
+	$effect(() => {
+		const ids = tocItems.map((item) => item.id);
+		const sections = ids
+			.map((id) => document.getElementById(id))
+			.filter((el): el is HTMLElement => el !== null);
+
+		if (sections.length === 0 || typeof IntersectionObserver === 'undefined') {
+			return;
+		}
+
+		activeSection = sections[0].id;
+
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) {
+						activeSection = entry.target.id;
+					}
+				}
+			},
+			{
+				rootMargin: '-35% 0px -55% 0px',
+				threshold: 0
+			}
+		);
+
+		for (const section of sections) {
+			observer.observe(section);
+		}
+
+		return () => observer.disconnect();
 	});
 </script>
 
@@ -235,9 +287,15 @@
 						Contents
 					</p>
 					{#each tocItems as item (item.id)}
+						{@const active = activeSection === item.id}
 						<a
 							href={`#${item.id}`}
-							class="block py-1.5 text-sm text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)]"
+							aria-current={active ? 'location' : undefined}
+							class={`-ml-[17px] block border-l-2 py-1.5 pl-4 text-sm transition-colors ${
+								active
+									? 'border-[var(--color-accent-light)] font-semibold text-[var(--color-ink)]'
+									: 'border-transparent text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+							}`}
 						>
 							{item.label}
 						</a>
@@ -285,14 +343,29 @@
 					>
 						{project.originStory}
 					</blockquote>
-					<div class="space-y-2">
-						<h3 class="font-display text-lg font-semibold text-[var(--color-ink)]">
-							Problem analysis
-						</h3>
-						<p class="max-w-[65ch] text-base leading-[1.75] text-[var(--color-ink-muted)]">
-							{project.problemIdentification}
-						</p>
-					</div>
+					{#if project.problemSubsections && project.problemSubsections.length > 0}
+						<div class="space-y-5">
+							{#each project.problemSubsections as subsection (subsection.heading)}
+								<div class="space-y-2">
+									<h3 class="font-display text-lg font-semibold text-[var(--color-ink)]">
+										{subsection.heading}
+									</h3>
+									<p class="max-w-[65ch] text-base leading-[1.75] text-[var(--color-ink-muted)]">
+										{subsection.body}
+									</p>
+								</div>
+							{/each}
+						</div>
+					{:else}
+						<div class="space-y-2">
+							<h3 class="font-display text-lg font-semibold text-[var(--color-ink)]">
+								Problem analysis
+							</h3>
+							<p class="max-w-[65ch] text-base leading-[1.75] text-[var(--color-ink-muted)]">
+								{project.problemIdentification}
+							</p>
+						</div>
+					{/if}
 
 					{#if project.contributions}
 						<div
@@ -491,13 +564,27 @@
 									<figure
 										class="overflow-hidden rounded-xl border border-[var(--color-hairline-light)] bg-[var(--color-paper)]"
 									>
-										<img
-											src={visual.src}
-											alt={visual.alt}
-											loading="lazy"
-											decoding="async"
-											class="block h-auto w-full"
-										/>
+										<button
+											type="button"
+											onclick={() => openPreview(visual.src)}
+											aria-label={`Preview image: ${visual.alt}`}
+											class="group relative block w-full cursor-zoom-in text-left focus-visible:outline-offset-[-2px]"
+										>
+											<img
+												src={visual.src}
+												alt={visual.alt}
+												loading="lazy"
+												decoding="async"
+												class="block h-auto w-full transition-transform duration-200 group-hover:scale-[1.01]"
+											/>
+											<span
+												aria-hidden="true"
+												class="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-ink)]/75 px-3 py-1.5 text-xs font-medium text-[var(--color-paper)] opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+											>
+												<Icon icon="lucide:zoom-in" width="14" />
+												<span>Inspect</span>
+											</span>
+										</button>
 										<figcaption
 											class="border-t border-[var(--color-hairline-light)] px-4 py-3 text-sm leading-relaxed text-[var(--color-ink-muted)]"
 										>
@@ -518,15 +605,27 @@
 									<figure
 										class="flex flex-col overflow-hidden rounded-xl border border-[var(--color-hairline-light)] bg-[var(--color-paper)]"
 									>
-										<div class="flex flex-1 items-center justify-center bg-[#f1f3f6] p-4">
+										<button
+											type="button"
+											onclick={() => openPreview(visual.src)}
+											aria-label={`Preview image: ${visual.alt}`}
+											class="group relative flex flex-1 cursor-zoom-in items-center justify-center bg-[#f1f3f6] p-4 focus-visible:outline-offset-[-2px]"
+										>
 											<img
 												src={visual.src}
 												alt={visual.alt}
 												loading="lazy"
 												decoding="async"
-												class="max-h-[420px] w-auto rounded-lg object-contain shadow-sm"
+												class="max-h-[420px] w-auto rounded-lg object-contain shadow-sm transition-transform duration-200 group-hover:scale-[1.015]"
 											/>
-										</div>
+											<span
+												aria-hidden="true"
+												class="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-ink)]/75 px-3 py-1.5 text-xs font-medium text-[var(--color-paper)] opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+											>
+												<Icon icon="lucide:zoom-in" width="14" />
+												<span>Inspect</span>
+											</span>
+										</button>
 										<figcaption
 											class="border-t border-[var(--color-hairline-light)] px-4 py-3 text-sm leading-relaxed text-[var(--color-ink-muted)]"
 										>
@@ -744,3 +843,11 @@
 
 <UpButton />
 <Footer />
+
+<ImagePreviewModal
+	images={allVisuals}
+	currentIndex={previewIndex}
+	open={previewOpen}
+	onClose={closePreview}
+	onSelect={(index) => (previewIndex = index)}
+/>

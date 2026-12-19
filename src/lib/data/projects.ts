@@ -33,6 +33,11 @@ export type ProjectDiagramType =
 	| 'woods'
 	| 'listajuan';
 
+export type ProblemSubsection = {
+	heading: string;
+	body: string;
+};
+
 export type Project = {
 	slug: string;
 	title: string;
@@ -58,6 +63,7 @@ export type Project = {
 	overview: string;
 	originStory: string;
 	problemIdentification: string;
+	problemSubsections?: ProblemSubsection[];
 	contributions?: ContributionScope;
 	productEvolution: string;
 	decisionsAndTradeoffs: DecisionRecord[];
@@ -77,7 +83,7 @@ const rawProjects: Project[] = [
 		tagline:
 			'Utility meter-to-bill workflow engine built for financial reliability and data integrity',
 		startPeriod: '2026-05-01',
-		statusLabel: 'Active · Staging Migration',
+		statusLabel: 'Live · Private Production',
 		role: 'Solo Product & Systems Engineer',
 		platform: 'Web · Android · API',
 		featured: true,
@@ -87,29 +93,29 @@ const rawProjects: Project[] = [
 		sortYear: 2026,
 		sortRank: 6,
 		summary:
-			'Replaces manual utility meter calculations for Meralco electricity and Manila Water submeters with validated billing cycles, web and Android capture, human-reviewed OCR suggestions, and payment tracking.',
+			'Replaces manual utility meter calculations for Meralco electricity and Manila Water submeters with validated billing cycles, web and Android capture, human-reviewed OCR suggestions, and payment tracking. Privately deployed and actively maintained for personal use.',
 		whyBuilt:
 			'Built for my father’s rental operations—with historical billing records dating back to 2023—to improve calculation consistency and eliminate manual arithmetic errors across monthly meter checks.',
 		definingFeatures: [
 			'Financial validation enforcing a 3% cycle consumption tolerance, 5x anomaly detection, meter rollback protection, and per-property meter version isolation.',
-			'Production SvelteKit 5 web dashboard and Capacitor 8 Android app (with camera and ML Kit text recognition) backed by Express, Firebase Functions, and Firestore.',
+			'Privately deployed SvelteKit 5 web dashboard and Capacitor 8 Android app (with camera and ML Kit text recognition) backed by a Go API on Cloud Run and Neon PostgreSQL with transaction-scoped Row Level Security.',
 			'Server-side Sharp EXIF stripping for Groq / Ollama Cloud vision OCR suggestions, AES-256-GCM encrypted provider keys, and bounded rate-EMA cost estimation.'
 		],
 		overview:
-			'Utilitool is an independent meter-to-bill workflow system for Meralco electricity and Manila Water submeters. It handles the full monthly billing loop—capturing readings on desktop or Android, validating consumption against official utility statements, generating per-property bills, and tracking collections—while undergoing a staged backend migration from Express and Firestore to Go and PostgreSQL.',
+			'Utilitool is an independent meter-to-bill workflow system for Meralco electricity and Manila Water submeters, privately deployed and actively maintained for personal use. It handles the full monthly billing loop—capturing readings on desktop or Android, validating consumption against official utility statements, generating per-property bills, and tracking collections—operating as a live private production system on Go and PostgreSQL following its migration from Express and Firestore.',
 		originStory:
 			'My father previously calculated Meralco and Manila Water charges by hand every month, cross-checking current readings against prior sheets where a single transposed digit caused an inaccurate tenant bill. Utilitool replaced that manual ledger with structured validation and traceable billing records.',
 		problemIdentification:
 			'Submeter billing breaks down on real operational edge cases: meter replacements invalidate naive delta math, utility rates vary by meter group and billing period, OCR output cannot be written straight to financial records without human review, and evolving a live billing database requires strict data reconciliation.',
 		contributions: {
 			independent: [
-				'Designed and implemented the entire production stack: Express REST API on Firebase Functions, Firestore data model and Redis caching layer, SvelteKit 5 web dashboard, and Svelte 5 + Capacitor 8 Android companion app.',
+				'Designed and implemented the full-stack system—originally built with an Express REST API on Firebase Functions, Firestore, and Redis—alongside the SvelteKit 5 web dashboard and Svelte 5 + Capacitor 8 Android companion app.',
 				'Built the billing validation engine (3% cycle tolerance, 5x anomaly detection, rollback protection), per-property meter version tracking, Sharp EXIF-stripping OCR endpoints, AES-256-GCM key encryption, rate-EMA estimation, and admin-only function-calling chatbot.',
-				'Architected and implemented the ongoing staging migration in Go (Chi, pgx, sqlc, Goose migrations, shopspring/decimal) on Cloud Run and Neon PostgreSQL with transaction-scoped Row Level Security and ETL reconciliation.'
+				'Architected and implemented the Go backend (Chi, pgx, sqlc, Goose migrations, shopspring/decimal) on Cloud Run and Neon PostgreSQL with transaction-scoped Row Level Security and ETL reconciliation, now operating as the application’s private production environment.'
 			]
 		},
 		productEvolution:
-			'The live production system runs on Express, Firebase Functions, Firestore, and Redis, serving a SvelteKit 5 web client and Capacitor 8 Android app. As real billing history grew, tracing a 9.1-second create bottleneck exposed full-history Firestore scans and sequential Redis cache writes, which led to bounded queries and parallel cache updates. To gain stronger relational guarantees and transactional billing integrity, I began migrating the backend in staging to Go and Neon PostgreSQL—dropping Redis from the new backend while keeping production on Firebase until readiness and cutover checks are complete.',
+			'Originally built on Express, Firebase Functions, Firestore, and Redis to serve a SvelteKit 5 web client and Capacitor 8 Android app, the system evolved as real billing history grew. Tracing a 9.1-second create bottleneck exposed full-history Firestore scans and sequential Redis cache writes, leading to bounded queries and parallel cache updates. To gain stronger relational guarantees and transactional billing integrity, I migrated the backend to Go and Neon PostgreSQL—dropping Redis—and designated that deployment as the live private production environment without maintaining a separate staging tier.',
 		decisionsAndTradeoffs: [
 			{
 				title: 'Per-property meter version tracking instead of group-wide resets',
@@ -139,39 +145,39 @@ const rawProjects: Project[] = [
 					'Eliminated full-history scans without introducing separate ML infrastructure, while keeping pending estimates clearly separated from finalized bills.'
 			},
 			{
-				title: 'Incremental Go and PostgreSQL staging migration without Redis',
+				title: 'Go and PostgreSQL backend migration without Redis',
 				context:
 					'Firestore lacked native relational constraints and transactional locking across readings, billings, and cycles.',
 				decision:
-					'Build a contract-verified Go API (Chi, pgx, sqlc, Goose) backed by Neon PostgreSQL with transaction-scoped Row Level Security on Cloud Run, dropping Redis from the staging backend.',
+					'Built a contract-verified Go API (Chi, pgx, sqlc, Goose) backed by Neon PostgreSQL with transaction-scoped Row Level Security on Cloud Run, dropping Redis and promoting the deployment directly to private production without maintaining a separate staging environment.',
 				tradeoff:
-					'Temporarily maintains two backend implementations during staging rehearsal, reducing cutover risk to live billing data.'
+					'Temporarily required maintaining two backend implementations during migration and reconciliation, reducing transition risk to live billing data while simplifying ongoing private operation to a single production environment.'
 			}
 		],
 		architectureHighlights: [
-			'Current production: Express REST API on Firebase Functions with Firestore, Redis caching, decimal.js, Zod validation, Sharp image processing, Swagger docs, SvelteKit 5 web client on Vercel, and Svelte 5 + Capacitor 8 Android app.',
-			'Ongoing staging migration: Go API (Chi, pgx, sqlc, Goose, shopspring/decimal) on Cloud Run + Neon PostgreSQL with transaction-scoped Row Level Security, soft-delete/restore/purge cascades, keyset pagination, and no Redis dependency.',
+			'Private production backend: Go API (Chi, pgx, sqlc, Goose, shopspring/decimal) on Cloud Run + Neon PostgreSQL with transaction-scoped Row Level Security, soft-delete/restore/purge cascades, keyset pagination, and no Redis dependency.',
+			'Clients and prior stack: SvelteKit 5 web client on Vercel and Svelte 5 + Capacitor 8 Android app, migrated from an earlier Express REST API on Firebase Functions with Firestore, Redis caching, decimal.js, Zod validation, Sharp image processing, and Swagger docs.',
 			'Role-scoped single-tenant staff model with an admin-only function-calling insight chatbot and AES-256-GCM encrypted third-party LLM/vision keys.'
 		],
 		developmentProcess:
 			'Guided by written architecture decision records, explicit API behavioral contracts for the Go migration, Jest + Supertest suites for the Express API, 33 Go test files covering domain logic and RLS/ETL behavior, and Playwright E2E checks on the web client.',
 		aiWorkflow:
-			'AI coding agents assist with scoped migration slices, contract checks, and UI refactoring under explicit module guides and written decision records. Schema constraints, privacy boundaries, ETL reconciliation dry-runs, and staging-to-production readiness gates remain strictly human-directed.',
+			'AI coding agents assist with scoped feature and migration slices, contract checks, and UI refactoring under explicit module guides and written decision records. Schema constraints, privacy boundaries, ETL reconciliation checks, and production operational decisions remain strictly human-directed.',
 		challengesAndLessons: [
 			'Tracing the 9.1-second billing-cycle creation delay revealed two compounding bottlenecks: an O(n) full-history Firestore scan and sequential per-item Redis round-trips.',
 			'Backtesting historical staging exports uncovered two orphaned seed-duplicate billings, demonstrating why automated reconciliation checks are essential before migrating financial records.'
 		],
 		resultsAndLimitations: [
-			'Used actively in real monthly billing operations for my father’s rental properties (historical records dating back to 2023).',
-			'Automated verification spans Jest/Supertest (Express API), 33 Go test files (staging API and ETL), and Playwright E2E web suites.',
-			'Limitation: The Go and Neon PostgreSQL backend is in staging; Firebase Functions and Firestore remain the active production backend until staging readiness, backup/restore drills, and cutover sign-off are complete.'
+			'Privately deployed and actively maintained for personal use in real monthly billing operations for my father’s rental properties (historical records dating back to 2023).',
+			'Automated verification spans Jest/Supertest (legacy Express API), 33 Go test files (Go API and ETL), and Playwright E2E web suites.',
+			'Scope & availability: Operated exclusively as a private single-tenant production system for personal use with no separate staging environment and no plans for public launch or external distribution.'
 		],
 		visuals: [
 			{
 				src: '/images/projects/utilitool/dashboard-overview.webp',
-				alt: 'Utilitool staging web dashboard displaying overdue billing attention cards, remaining monthly readings, financial summary, and recent billing cycles with property names redacted',
+				alt: 'Utilitool web dashboard displaying overdue billing attention cards, remaining monthly readings, financial summary, and recent billing cycles with property names redacted',
 				caption:
-					'Staging web dashboard (Go/PostgreSQL migration build) summarizing overdue balances, reading readiness, occupancy, and recent billing cycles.',
+					'Web dashboard (Go/PostgreSQL production build) summarizing overdue balances, reading readiness, occupancy, and recent billing cycles.',
 				layout: 'wide'
 			},
 			{
@@ -191,16 +197,13 @@ const rawProjects: Project[] = [
 		],
 		statusBreakdown: {
 			implemented: [
-				'Production Express + Firebase Functions + Firestore + Redis API, SvelteKit 5 web dashboard, and Capacitor 8 Android app.',
+				'Privately deployed production Go + Neon PostgreSQL API on Cloud Run, SvelteKit 5 web dashboard, and Capacitor 8 Android app (operated for personal use with no separate staging environment).',
 				'3% cycle tolerance validation, 5x anomaly detection, rollback protection, per-property meter version tracking, Sharp EXIF stripping, AES-256-GCM key encryption, rate-EMA pending estimates, and admin-only function-calling chatbot.'
 			],
 			historical: [
+				'Initial Express + Firebase Functions + Firestore + Redis backend (superseded by the Go and Neon PostgreSQL production deployment).',
 				'Shared MeterGroup version tracking and group-wide reset endpoints (deprecated and replaced by per-property version tracking).',
-				'Redis caching layer (retained in current Express/Firestore production, intentionally dropped from the Go/PostgreSQL staging backend).'
-			],
-			planned: [
-				'Production cutover from Express/Firestore to the staging Go + Neon PostgreSQL backend after final readiness and backup/restore verification.',
-				'Retirement of the legacy Firebase/Firestore backend following post-cutover soak verification.'
+				'Separate staging environment and Redis caching layer (no longer maintained in the Go/PostgreSQL production setup).'
 			]
 		}
 	},
@@ -330,61 +333,137 @@ const rawProjects: Project[] = [
 	{
 		slug: 'daymark',
 		title: 'Daymark',
-		tagline: 'Local-first desktop workspace for structured projects, tasks, notes, and schedules',
+		tagline: 'Local-first desktop workspace for organizing work, tasks, notes, and schedules.',
 		startPeriod: '2026-12-01',
 		statusLabel: 'Active · In Development',
 		role: 'Creator & Systems Engineer',
 		platform: 'Desktop',
 		featured: true,
-		hasCaseStudy: false,
+		hasCaseStudy: true,
 		diagramType: 'daymark',
 		tags: ['Rust', 'Tauri 2', 'SQLite', 'Svelte 5', 'TypeScript', 'TipTap 3'],
 		sortYear: 2026,
 		sortRank: 4,
 		summary:
-			'A local-first desktop workspace for organizing projects, tasks, notes, and recurring schedules around predictable planning and execution—built with Rust, Tauri 2, Svelte 5, TypeScript, and bundled SQLite without cloud accounts or remote synchronization.',
+			'A local-first desktop workspace that brings groups, tasks, notes, and schedules into one connected environment—keeping personal information on the device while making daily work easier to navigate.',
 		whyBuilt:
-			'Originated from practical productivity friction and the goal of keeping relevant work context structured, local, and predictable across projects, tasks, notes, and recurring schedules.',
+			'I wanted a more deliberate workspace where information has a clear place, relationships remain understandable, and the interface helps regain direction rather than demand more organization.',
 		definingFeatures: [
-			'Explicit first-class Projects, Tasks, and Notes where deleting a project or task never deletes shared notes, paired with strict 1-level View-first inline previews.',
-			'Predictable date-based scheduling and recurring-task completion semantics anchored to the current period occurrence.',
-			'Rust and Tauri 2 desktop architecture with bundled SQLite persistence, Svelte 5 and TypeScript frontend, TipTap 3 rich-text editing, and automated state-transition testing.'
+			'Distinct roles for groups, tasks, and notes so relationships remain clear and changes to one item do not unexpectedly affect another.',
+			'Predictable recurring schedules where overdue work remains visible without preventing new work from appearing, while respecting completed history.',
+			'Local-first desktop storage with search, rich-text shared notes, customizable appearance, and manual backup with validated restoration.'
 		],
 		overview:
-			'Daymark is a proprietary, closed-source, local-first desktop workspace currently in active development.',
+			'Daymark is a personal productivity workspace built to make organizing and navigating daily work feel more manageable. Rather than treating everything as a collection of disconnected tasks or flexible content blocks, it brings groups, tasks, notes, and schedules into one connected environment. Designed to work locally, Daymark keeps personal information on the user\'s device while providing a consistent space to plan, organize, and follow through on everyday responsibilities.',
 		originStory:
-			'Built from practical productivity friction to keep active projects, tasks, notes, and recurring schedules structured and predictable on desktop without external accounts.',
+			'I wanted a workspace that made it easier to understand what needed attention without constantly reorganizing information or rebuilding context. Daymark started as an attempt to solve that problem through something I could use every day.',
 		problemIdentification:
-			'Productivity tools frequently blur entity boundaries, leave recurring completion rules ambiguous, and lose user context across views.',
+			'Many productivity tools offer extensive customization, but that flexibility can introduce its own overhead. Others separate tasks, notes, and schedules in ways that make related information harder to navigate. I wanted something more deliberate: a workspace where information has a clear place, relationships remain understandable, and the interface helps me regain direction rather than demand more organization.',
 		productEvolution:
-			'Under active desktop development with Rust, Tauri 2, bundled SQLite, Svelte 5, TypeScript, and TipTap 3.',
+			'Daymark evolved through repeated use, experimentation, and reassessment of how its features should work together. What began as a straightforward task and note organizer gradually developed into a more structured workspace. Its interface, information model, and scheduling behavior changed as I encountered situations that the original design did not handle well.',
 		decisionsAndTradeoffs: [
 			{
-				title: 'Deferring subtasks and cloud sync from active scope',
+				title: 'Clear relationships over unrestricted flexibility',
 				context:
-					'Adding nested subtasks or remote sync before core local scheduling and navigation stabilize introduces compounding state complexity.',
+					'Treating everything as interchangeable content makes it harder to reason about how items relate to one another.',
 				decision:
-					'Focus active development on local-first SQLite persistence, first-class Projects/Tasks/Notes, and predictable recurrence while keeping subtasks deferred.',
+					'Give groups, tasks, and notes distinct roles rather than treating everything as interchangeable content.',
 				tradeoff:
-					'Keeps the core workspace coherent and verifiable while deferring cloud sync and nested subtasks.'
+					'Less unrestricted flexibility, but relationships are easier to understand and changes to one item do not unexpectedly affect another.'
+			},
+			{
+				title: 'Planning that respects the passage of time',
+				context:
+					'Recurring tasks needed to behave predictably even when previous work remained unfinished, and edits to current plans needed to respect completed history.',
+				decision:
+					'Refine the scheduling model so overdue work remains visible without preventing new work from appearing, while preserving the history of completed work.',
+				tradeoff:
+					'Requires more deliberate scheduling semantics, but keeps both current execution and past records reliable.'
+			},
+			{
+				title: 'Simplicity over feature accumulation',
+				context:
+					'Not every useful idea needed to become part of the product immediately.',
+				decision:
+					'Deliberately postpone features such as subtasks and alternative workspace modes while focusing on making the existing experience more cohesive.',
+				tradeoff:
+					'Leaves broader capabilities for later in exchange for a more cohesive everyday foundation.'
+			},
+			{
+				title: 'Local ownership over cloud dependency',
+				context:
+					'Personal productivity data should not require remote accounts or third-party synchronization services to stay usable.',
+				decision:
+					'Design Daymark around local data storage on the user\'s device.',
+				tradeoff:
+					'No built-in cloud sync, but keeps the experience independent of remote accounts while giving the application direct control over how personal information is stored and managed.'
 			}
 		],
 		architectureHighlights: [
-			'Rust and Tauri 2 desktop backend with bundled SQLite persistence.',
-			'Svelte 5, TypeScript, and TipTap 3 frontend workspace.'
+			'Desktop application combining modern web technologies alongside a native application backend.',
+			'Locally stored workspace supporting structured information, recurring schedules, search, filtering, and contextual navigation.',
+			'Rich-text note editing with shared notes, manual data backup, and validated restoration.',
+			'Compact orientation panel supporting quick capture, daily and upcoming work, pinned items, and recently accessed information alongside focused viewing and editing.'
 		],
 		developmentProcess:
-			'Guided by documented product alignment specs, architecture decision records, and automated frontend and Rust test suites.',
+			'Beyond implementing individual features, much of the work involved making sure the different parts of the application behaved consistently. My development process emphasized understanding the problem before implementation, maintaining clear boundaries across information, application behavior, and interface responsibilities, validating behavior with automated tests and practical scenarios, and iterative refinement when actual usage revealed limitations or inconsistencies.',
+		aiWorkflow:
+			'I also used AI-assisted development as part of my workflow, particularly for exploring implementation options, reviewing decisions, and accelerating development. Final architectural and product decisions remained grounded in my understanding of the system.',
 		challengesAndLessons: [
-			'Defining explicit behavioral contracts for recurring completion and inline context navigation before implementation prevents subtle UI drift.'
+			'Product behavior matters as much as individual features. A feature can work in isolation but still create problems when combined with other parts of an application, so defining how interactions behave together became central to development.',
+			'Good structure reduces future complexity. Clear relationships between information make the application easier to understand, maintain, and extend without sacrificing predictable behavior.',
+			'Historical information deserves careful treatment. Scheduling introduced situations where current plans and past activity needed different rules, shaping a more reliable approach to recurring work.',
+			'Knowing what not to build is part of product development. Prioritizing a cohesive experience over a growing feature list has been essential to keeping development focused.'
+		],
+		visuals: [
+			{
+				src: '/images/projects/daymark/main-workspace.webp',
+				alt: 'Daymark main desktop workspace with quick capture, task overview, pinned items, recent activity, and contextual details',
+				caption:
+					'Main Workspace — The expanded workspace brings together quick capture, task overviews, pinned items, recent activity, and contextual details.',
+				layout: 'wide'
+			},
+			{
+				src: '/images/projects/daymark/focus-note.webp',
+				alt: 'Daymark focused workspace layout with compact orientation and shared note view',
+				caption:
+					'Focused Workspace — A more compact layout reduces surrounding interface elements while keeping relevant information accessible.',
+				layout: 'wide'
+			},
+			{
+				src: '/images/projects/daymark/recurrence-temporal.webp',
+				alt: 'Daymark recurring task detail view separating current schedule from overdue work',
+				caption:
+					'Recurring Work — Scheduling and overdue items are presented separately so unfinished work does not obscure what comes next.',
+				layout: 'wide'
+			},
+			{
+				src: '/images/projects/daymark/dark-appearance.webp',
+				alt: 'Daymark dark mode interface with appearance customization drawer open',
+				caption:
+					'Appearance & Customization — Light, dark, and system themes provide flexibility without changing the underlying workspace structure.',
+				layout: 'wide'
+			}
 		],
 		statusBreakdown: {
 			implemented: [
-				'Local-first desktop workspace built on Rust, Tauri 2, bundled SQLite, Svelte 5, TypeScript, and TipTap 3.'
+				'Local desktop workspace with persistent data storage.',
+				'Groups, tasks, notes, and connected information.',
+				'Task organization through optional difficulty and priority.',
+				'Recurring schedules with independent handling of overdue work.',
+				'Search, filtering, and contextual navigation.',
+				'Rich-text note editing and shared notes.',
+				'Manual data backup and validated restoration.',
+				'Customizable appearance and desktop notifications.'
+			],
+			historical: [
+				'The original project-based terminology and early interface layout have been replaced by the current group-based organization and consolidated workspace.'
 			],
 			planned: [
-				'Continued active development of core workspace interactions, polish, and verification milestones (no public release timeline announced).',
-				'Subtasks remain explicitly deferred from active scope.'
+				'First-class subtasks.',
+				'Work and Prepare workspace modes.',
+				'Automated scheduled backups.',
+				'Further refinement of notification behavior.'
 			]
 		}
 	},
@@ -425,14 +504,24 @@ const rawProjects: Project[] = [
 		overview:
 			'MOLDIFY (AI-Assisted Mold Investigation System Using CNN and ANN for the Bureau of Plant Industry) is a deployed BSCS thesis platform spanning Flutter Android apps, a Next.js web portal on Vercel, a Firebase Functions API, and a CPU-only AWS Lambda inference service supporting Client, Mycologist, Administrator, and Community workflows.',
 		originStory:
-			'The thesis targeted the Bureau of Plant Industry’s Crop Pest Management Division, where mold investigation relied on manual handling and disconnected records. I owned the backend API, ML pipeline, and AWS deployment infrastructure while collaborating with teammates on the web and mobile applications.',
+			'Mold contamination causes significant crop losses and food-safety risks in the Philippines, yet traditional mycological diagnosis is bottlenecked by scarce trained personnel and slow, error-prone manual microscopy—while molecular methods like DNA sequencing remain too costly for routine diagnostics. At the Bureau of Plant Industry’s Crop Pest Management Division, cases were also tracked through handwritten notes and fragmented channels (such as Viber) without a centralized digital system or structured image database.',
 		problemIdentification:
-			'Serving microscopic image classification and Grad-CAM visualizations to mobile field users under a student budget required isolating Python ML dependencies from core CRUD APIs, avoiding idle GPU hosting costs, and keeping mycologists in control of uncertain predictions.',
+			'Turning that research into a deployed multi-user system under a student budget introduced a separate set of constraints: isolating heavy Python ML dependencies from core CRUD APIs, avoiding continuous idle GPU hosting costs, and keeping mycologists in control of uncertain predictions.',
+		problemSubsections: [
+			{
+				heading: 'Thesis & research problem',
+				body: 'As a BSCS thesis, Moldify investigated whether a mobile and web-based platform combining InceptionV3 CNN classification (six targets across five key agricultural genera: Alternaria spp., A. flavus, A. niger, Fusarium spp., Penicillium spp., and Rhizopus spp.), an optional MLP ANN for structured morphological metadata, and Grad-CAM explainability could serve as a transparent, human-in-the-loop alternative tool supporting BPI’s Koch’s Postulates investigation workflow without bypassing mycologist oversight.'
+			},
+			{
+				heading: 'Engineering & deployment problem',
+				body: 'Turning that research into a deployed multi-user system under a student budget introduced a separate set of constraints: isolating heavy Python ML dependencies from core CRUD APIs, avoiding continuous idle GPU hosting costs, and keeping mycologists in control of uncertain predictions.'
+			}
+		],
 		contributions: {
 			independent: [
 				'Main Node.js, Express, and TypeScript REST API on Firebase Functions and Firebase integration (Auth, Firestore, Cloud Storage, FCM).',
 				'Python Flask ML inference service, KDD and ML pipeline, InceptionV3 CNN, MLP ANN, multimodal fusion, and Grad-CAM explainability implementation.',
-				'Frontend proxy connecting client applications to backend services, plus AWS deployment infrastructure (ECR, S3, CPU-only Lambda, API Gateway, CloudFront).'
+				'AWS deployment infrastructure (ECR, S3, CPU-only Lambda, API Gateway, CloudFront).'
 			],
 			collaborative: [
 				'Co-implemented the Next.js web application, Flutter Android application, and system diagrams (ERD, Data Dictionary, DFD).',
@@ -440,31 +529,31 @@ const rawProjects: Project[] = [
 			]
 		},
 		productEvolution:
-			'Moved from initial thesis design through model comparison, multi-cloud deployment, and formal load and usability testing. While an early conceptual network diagram depicted GPU EC2/VPC hosting, the implemented deployment used containerized CPU-only AWS Lambda with S3 model storage, ECR, API Gateway, and CloudFront to eliminate idle GPU cost.',
+			'Moved from initial thesis design through model comparison, multi-cloud deployment, and formal load and usability testing. While early conceptual GPU server-hosting designs were considered, the implemented deployment used containerized CPU-only AWS Lambda with S3 model storage, ECR, API Gateway, and CloudFront to eliminate idle GPU cost, with GPU-enabled AWS ECS or EC2 noted as a future-work recommendation.',
 		decisionsAndTradeoffs: [
 			{
-				title: 'InceptionV3 over VGG16 on CPU-only AWS Lambda',
+				title: 'InceptionV3 selection for CPU-only AWS Lambda inference',
 				context:
-					'Dedicated GPU instances incurred continuous idle costs unsuitable for a thesis deployment, while VGG16’s parameter count slowed CPU inference.',
+					'Dedicated GPU instances incurred continuous idle costs unsuitable for a thesis deployment, while heavier backbone architectures carry higher parameter counts for CPU execution.',
 				decision:
-					'Selected InceptionV3 for its lower parameter count and compute efficiency, deploying the Flask inference container on CPU-only AWS Lambda with model weights stored in S3 and managed via ECR.',
+					'Selected InceptionV3 over heavier backbone alternatives based on literature-backed architectural comparisons, parameter efficiency, and suitability for CPU-based inference, deploying the Flask inference container on CPU-only AWS Lambda with model weights stored in S3 and managed via ECR.',
 				tradeoff:
 					'Eliminated idle GPU costs and kept deployment serverless, at the cost of CPU concurrency and cold-start latency limits observed during Mycologist load testing.'
 			},
 			{
-				title: 'Human-in-the-loop 85% confidence threshold and manual photo validation',
+				title: 'Human-in-the-loop 85% confidence threshold and review workflow',
 				context:
-					'Automated mold classification on microscopic samples carries real risk if low-confidence predictions or poor uploads bypass expert review.',
+					'Automated mold classification on microscopic samples carries real risk if low-confidence predictions bypass expert review.',
 				decision:
-					'Kept the Mold Scanner mobile-only, enforced an 85% confidence threshold before surfacing automated guidance, included Grad-CAM visual explanations, and retained manual administrator photo validation rather than building an automated photo validator.',
+					'Enforced an 85% confidence threshold that routes lower-confidence predictions for manual mycologist confirmation, allowed mycologists to flag predictions for review, enabled administrators to review and reject cases, and surfaced Grad-CAM visual explanations.',
 				tradeoff:
 					'Adds manual review effort for administrators and mycologists, preserving scientific accountability over automated convenience.'
 			}
 		],
 		architectureHighlights: [
 			'Node.js, Express, and TypeScript main API on Firebase Functions integrated with Firebase Auth, Firestore, Cloud Storage, and Cloud Messaging.',
-			'Python Flask inference service (TensorFlow/Keras, OpenCV, Scikit-learn) running on CPU-only AWS Lambda with S3, ECR, API Gateway, and CloudFront.',
-			'Next.js + Tailwind CSS web portal on Vercel and Flutter Android applications with a dedicated frontend proxy layer.'
+			'Python Flask inference service (TensorFlow/Keras, scikit-learn) running on CPU-only AWS Lambda with S3, ECR, API Gateway, and CloudFront.',
+			'Next.js + Tailwind CSS web portal on Vercel and Flutter Android applications connected to the Firebase Functions API and AWS inference endpoints.'
 		],
 		developmentProcess:
 			'Thesis engineering lifecycle spanning KDD data preparation, model evaluation on held-out microscopic imagery, multi-cloud deployment, functional testing, Apache JMeter load testing, and ISO/IEC 25010 and SUS evaluation (4-point Likert scale).',
@@ -474,6 +563,7 @@ const rawProjects: Project[] = [
 			'Taking on too much cross-stack load solo risked burnout and reinforced the value of clearer team delegation.'
 		],
 		resultsAndLimitations: [
+			'Thesis verdict: Moldify validated centralized BPI case management and CNN-only microscopic screening on real imagery, while leaving multimodal superiority unproven on real field metadata and CPU-only Lambda constrained under concurrent Mycologist load. System usability scored 58.98 on SUS (Fair), confirming functional viability with clear room for UI refinement.',
 			'CNN-only InceptionV3 achieved 93.33% overall accuracy and 87.88% macro F1 on the held-out OpenFungi microscopic image test set.',
 			'ANN-only and multimodal fusion reached 100% metrics solely due to synthetic-data overfitting and do not represent real-world accuracy.',
 			'Team-level ISO/IEC 25010 and SUS evaluations were conducted on a 4-point Likert scale.',
@@ -519,10 +609,10 @@ const rawProjects: Project[] = [
 		statusBreakdown: {
 			implemented: [
 				'Deployed Flutter Android apps, Next.js web portal on Vercel, Node.js/Express/TypeScript API on Firebase Functions, and CPU-only Flask ML inference service on AWS Lambda (ECR, S3, API Gateway, CloudFront).',
-				'InceptionV3 microscopic image classification, Grad-CAM visualizations, 85% human-in-the-loop confidence threshold, and manual administrator photo validation.'
+				'InceptionV3 microscopic image classification, Grad-CAM visualizations, 85% confidence threshold for manual mycologist confirmation, prediction flagging, and administrator case review/rejection.'
 			],
 			historical: [
-				'Completed and deployed as a BSCS thesis in April 2026; early conceptual GPU EC2/VPC diagrams were not used in the implemented deployment.'
+				'Completed and deployed as a BSCS thesis in April 2026; early conceptual GPU server-hosting designs were not used in the implemented deployment.'
 			]
 		}
 	},

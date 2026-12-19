@@ -39,9 +39,9 @@
 </script>
 
 <div
-	class={`group overflow-hidden rounded-xl border transition-colors duration-300 ${
+	class={`overflow-hidden rounded-xl border transition-colors duration-300 ${
 		theme === 'dark'
-			? 'border-[var(--color-hairline-dark)] bg-[#141b27] group-hover:border-[#4b6084]'
+			? 'border-[var(--color-hairline-dark)] bg-[#141b27] hover:border-[#4b6084]'
 			: 'border-[var(--color-hairline-light)] bg-[#f4f6f9]'
 	}`}
 >
