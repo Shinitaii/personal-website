@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onNavigate } from '$app/navigation';
+	import AccessibilityMenu from '$lib/components/AccessibilityMenu.svelte';
 	import '../app.css';
 
 	let { children } = $props();
@@ -21,4 +22,5 @@
 <div id="top">
 	<a href="#main-content" class="skip-link">Skip to main content</a>
 	{@render children()}
+	<AccessibilityMenu />
 </div>

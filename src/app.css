@@ -27,6 +27,8 @@
 	--color-dark-subtle: #8fa1bc;
 	--color-hairline-dark: #2c384e;
 	--color-accent-dark: #93c5fd;
+	--color-badge-dark: #141d2c;
+	--color-scrim-dark: #0b1019;
 }
 
 @layer base {
@@ -134,7 +136,14 @@
 	display: flex;
 	width: max-content;
 	will-change: transform;
-	animation: hero-drift 60s linear infinite;
+	animation: hero-drift 240s linear infinite;
+}
+
+.hero-section:hover .hero-scroller-track,
+.hero-section:focus-within .hero-scroller-track,
+html[data-motion='reduced'] .hero-scroller-track,
+html[data-reel='paused'] .hero-scroller-track {
+	animation-play-state: paused;
 }
 
 @keyframes hero-drift {
@@ -174,6 +183,57 @@
 		opacity: 1;
 		transform: translateY(0);
 	}
+}
+
+/* User-controlled accessibility preference overrides */
+html[data-motion='reduced'] {
+	scroll-behavior: auto;
+}
+
+html[data-motion='reduced'] [data-reveal] {
+	opacity: 1 !important;
+	transform: none !important;
+	transition: none !important;
+}
+
+html[data-motion='reduced'] .hero-scroller-track {
+	animation: none !important;
+	transform: none !important;
+}
+
+html[data-motion='reduced'] .parallax-layer {
+	transform: none !important;
+	will-change: auto;
+}
+
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+	animation-duration: 0.01ms !important;
+	animation-iteration-count: 1 !important;
+	transition-duration: 0.01ms !important;
+}
+
+html[data-contrast='high'] {
+	--color-paper: #ffffff;
+	--color-paper-tint: #eef1f6;
+	--color-ink: #05070a;
+	--color-ink-muted: #1f2937;
+	--color-ink-subtle: #2d3748;
+	--color-hairline-light: #64748b;
+	--color-accent-light: #0f294a;
+
+	--color-band-projects: #0b1019;
+	--color-band-projects-card: #161f2e;
+	--color-band-approach: #080c14;
+	--color-band-capabilities: #05080f;
+	--color-band-about: #090e17;
+
+	--color-dark-ink: #ffffff;
+	--color-dark-muted: #e2e8f0;
+	--color-dark-subtle: #cbd5e1;
+	--color-hairline-dark: #64748b;
+	--color-accent-dark: #bfdbfe;
 }
 
 @media (prefers-reduced-motion: reduce) {

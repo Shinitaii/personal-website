@@ -17,6 +17,22 @@
 			href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
 			rel="stylesheet"
 		/>
+		<script>
+			try {
+				var m = localStorage.getItem('a11y-motion');
+				if (m === 'reduced') {
+					document.documentElement.dataset.motion = 'reduced';
+				} else if (m === null && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+					document.documentElement.dataset.motion = 'reduced';
+				}
+				if (localStorage.getItem('a11y-contrast') === 'high') {
+					document.documentElement.dataset.contrast = 'high';
+				}
+				if (localStorage.getItem('a11y-reel') === 'paused') {
+					document.documentElement.dataset.reel = 'paused';
+				}
+			} catch (e) {}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
