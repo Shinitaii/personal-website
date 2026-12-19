@@ -13,6 +13,7 @@
 
 	let activeSection = $state<string>('');
 	let mobileOpen = $state(false);
+	let menuToggleEl = $state<HTMLButtonElement | null>(null);
 
 	const isHome = $derived(page.url.pathname === '/');
 	const isProjectRoute = $derived(page.url.pathname.startsWith('/projects'));
@@ -22,6 +23,7 @@
 		const handleKeyDown = (event: KeyboardEvent) => {
 			if (event.key === 'Escape' && mobileOpen) {
 				mobileOpen = false;
+				menuToggleEl?.focus();
 			}
 		};
 		window.addEventListener('keydown', handleKeyDown);
@@ -70,27 +72,27 @@
 	}
 </script>
 
-<header
-	class="sticky top-0 z-40 border-b border-[var(--color-hairline-light)] bg-[#faf9f6]/92 text-[var(--color-ink)] backdrop-blur-sm"
->
-	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+<header class="pointer-events-none sticky top-0 z-40 px-4 pt-3 sm:px-6 sm:pt-4">
+	<div
+		class="pointer-events-auto mx-auto flex max-w-fit items-center justify-between gap-2 rounded-full border border-[var(--color-hairline-light)] bg-[var(--color-paper)]/92 px-3 py-1.5 text-[var(--color-ink)] shadow-sm backdrop-blur-sm sm:gap-4 sm:px-4 md:gap-6"
+	>
 		<a
 			href="/"
 			onclick={closeMenu}
-			class="font-display inline-flex min-h-[44px] items-center text-sm font-semibold tracking-tight text-[var(--color-ink)] transition-opacity hover:opacity-75 sm:text-base"
+			class="font-display inline-flex min-h-[44px] items-center rounded-full px-2 text-sm font-semibold tracking-tight whitespace-nowrap text-[var(--color-ink)] transition-opacity hover:opacity-75 sm:text-base"
 		>
 			R. G. Viloria
 		</a>
 
-		<nav aria-label="Primary" class="hidden items-center gap-1 md:flex">
+		<nav aria-label="Primary" class="hidden items-center gap-0.5 md:flex">
 			{#each navLinks as link (link.id)}
 				{@const active = isLinkActive(link.id)}
 				<a
 					href={link.href}
 					aria-current={active ? 'location' : undefined}
-					class={`inline-flex min-h-[44px] items-center rounded-md px-3.5 text-sm font-medium transition-colors ${
+					class={`inline-flex min-h-[44px] items-center rounded-full px-3 text-sm font-medium whitespace-nowrap transition-colors ${
 						active
-							? 'text-[var(--color-ink)] underline decoration-2 underline-offset-8'
+							? 'bg-[var(--color-paper-tint)] text-[var(--color-ink)]'
 							: 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
 					}`}
 				>
@@ -100,12 +102,13 @@
 		</nav>
 
 		<button
+			bind:this={menuToggleEl}
 			type="button"
 			onclick={() => (mobileOpen = !mobileOpen)}
 			aria-expanded={mobileOpen}
 			aria-controls="mobile-nav"
 			aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-			class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-[var(--color-hairline-light)] text-[var(--color-ink)] transition-colors hover:bg-[var(--color-paper-tint)] md:hidden"
+			class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--color-hairline-light)] text-[var(--color-ink)] transition-colors hover:bg-[var(--color-paper-tint)] md:hidden"
 		>
 			<Icon icon={mobileOpen ? 'lucide:x' : 'lucide:menu'} width="20" aria-hidden="true" />
 		</button>
@@ -115,7 +118,7 @@
 		<nav
 			id="mobile-nav"
 			aria-label="Mobile primary"
-			class="border-t border-[var(--color-hairline-light)] bg-[var(--color-paper)] px-5 py-4 md:hidden"
+			class="pointer-events-auto mx-auto mt-2 max-w-sm rounded-2xl border border-[var(--color-hairline-light)] bg-[var(--color-paper)] px-4 py-3 shadow-md md:hidden"
 		>
 			<ul class="flex flex-col gap-1">
 				{#each navLinks as link (link.id)}

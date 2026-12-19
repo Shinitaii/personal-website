@@ -38,7 +38,7 @@
 
 <section
 	aria-labelledby="hero-heading"
-	class="relative overflow-hidden border-b border-[var(--color-hairline-light)] bg-[var(--color-paper)] text-[var(--color-ink)]"
+	class="hero-section relative overflow-hidden border-b border-[var(--color-hairline-light)] bg-[var(--color-paper)] text-[var(--color-ink)]"
 >
 	<!-- Atmospheric Blurred Project Scroller Backdrop (decorative, hidden from AT) -->
 	{#if heroStripItems.length > 0}
@@ -73,10 +73,10 @@
 				class="absolute inset-0 bg-gradient-to-b from-[var(--color-paper)]/80 via-[var(--color-paper)]/42 to-[var(--color-paper)]/88"
 			></div>
 			<div
-				class="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-white via-[var(--color-paper)]/80 to-transparent sm:w-44 lg:w-64"
+				class="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[var(--color-paper)] via-[var(--color-paper)]/80 to-transparent sm:w-44 lg:w-64"
 			></div>
 			<div
-				class="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-white via-[var(--color-paper)]/80 to-transparent sm:w-44 lg:w-64"
+				class="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[var(--color-paper)] via-[var(--color-paper)]/80 to-transparent sm:w-44 lg:w-64"
 			></div>
 		</div>
 	{/if}
@@ -85,20 +85,13 @@
 		class="relative z-10 mx-auto flex max-w-6xl flex-col justify-center px-5 pt-14 pb-16 sm:px-8 sm:pt-20 sm:pb-24 lg:max-h-[72rem] lg:min-h-[calc(100vh-4.75rem)] lg:py-16"
 	>
 		<div class="max-w-4xl">
-			<p
-				class="mb-4 text-xs font-medium tracking-[0.16em] text-[var(--color-ink-muted)] uppercase sm:text-sm"
-			>
-				{profile.name} <span aria-hidden="true">·</span>
-				{profile.roleTitle}
-			</p>
-
 			<h1
 				id="hero-heading"
 				class="font-display text-[clamp(2.4rem,5.2vw,4.75rem)] leading-[1.03] font-bold tracking-[-0.032em] text-[var(--color-ink)]"
 			>
 				{profile.headline.lead}
 				<span
-					class="font-editorial font-normal tracking-[-0.01em] text-[var(--color-accent-light)] italic"
+					class="font-editorial font-normal tracking-[-0.01em] text-[var(--color-accent-light)]"
 				>
 					{profile.headline.emphasis}
 				</span>
@@ -114,7 +107,7 @@
 			<div class="mt-8 flex flex-wrap items-center gap-3.5 sm:mt-10">
 				<a
 					href="#projects"
-					class="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[var(--color-ink)] px-6 py-3 text-sm font-semibold text-[var(--color-paper)] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[var(--color-accent-light)] active:translate-y-0"
+					class="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[var(--color-ink)] px-6 py-3 text-sm font-semibold text-[var(--color-paper)] transition-colors duration-200 hover:bg-[var(--color-accent-light)]"
 				>
 					<span>View selected work</span>
 					<Icon icon="lucide:arrow-down-right" width="16" aria-hidden="true" />

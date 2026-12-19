@@ -2,8 +2,6 @@
 	import Icon from '@iconify/svelte';
 	import { profile } from '$lib/data/profile';
 	import { getVisibleExperiences } from '$lib/data/experience';
-	import { reveal } from '$lib/actions/reveal';
-
 	const visibleExperiences = getVisibleExperiences();
 </script>
 
@@ -15,20 +13,14 @@
 	<div class="mx-auto max-w-6xl px-5 sm:px-8">
 		<div
 			class="mb-14 flex flex-col justify-between gap-4 border-b border-[var(--color-hairline-dark)] pb-8 sm:mb-16 lg:flex-row lg:items-end"
-			use:reveal
 		>
 			<div>
-				<p
-					class="mb-3 text-xs font-medium tracking-[0.16em] text-[var(--color-accent-dark)] uppercase"
-				>
-					Background
-				</p>
 				<h2
 					id="about-heading"
 					class="font-display text-3xl leading-[1.1] font-bold tracking-[-0.02em] sm:text-4xl lg:text-5xl"
 				>
 					Experience, education
-					<span class="font-editorial font-normal text-[var(--color-accent-dark)] italic">
+					<span class="font-editorial font-normal text-[var(--color-accent-dark)]">
 						&amp; credentials
 					</span>
 				</h2>
@@ -38,7 +30,7 @@
 		<!-- Editorial Stacked Hierarchy: Professional Experience → Education → Certifications -->
 		<div class="divide-y divide-[var(--color-hairline-dark)]/75">
 			<!-- Professional Experience -->
-			<div class="grid grid-cols-1 gap-6 pb-12 sm:pb-14 lg:grid-cols-12 lg:gap-10" use:reveal>
+			<div class="grid grid-cols-1 gap-6 pb-12 sm:pb-14 lg:grid-cols-12 lg:gap-10">
 				<div class="lg:col-span-4">
 					<p
 						class="text-xs font-semibold tracking-[0.16em] text-[var(--color-accent-dark)] uppercase"
@@ -108,10 +100,7 @@
 			</div>
 
 			<!-- Education -->
-			<div
-				class="grid grid-cols-1 gap-6 py-10 sm:py-12 lg:grid-cols-12 lg:gap-10"
-				use:reveal={{ delay: 60 }}
-			>
+			<div class="grid grid-cols-1 gap-6 py-10 sm:py-12 lg:grid-cols-12 lg:gap-10">
 				<div class="lg:col-span-4">
 					<p
 						class="text-xs font-semibold tracking-[0.16em] text-[var(--color-dark-subtle)] uppercase"
@@ -136,10 +125,7 @@
 			</div>
 
 			<!-- Certifications -->
-			<div
-				class="grid grid-cols-1 gap-6 pt-10 sm:pt-12 lg:grid-cols-12 lg:gap-10"
-				use:reveal={{ delay: 100 }}
-			>
+			<div class="grid grid-cols-1 gap-6 pt-10 sm:pt-12 lg:grid-cols-12 lg:gap-10">
 				<div class="lg:col-span-4">
 					<p
 						class="text-xs font-semibold tracking-[0.16em] text-[var(--color-dark-subtle)] uppercase"
